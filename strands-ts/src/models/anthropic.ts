@@ -474,7 +474,7 @@ export class AnthropicModel extends Model<AnthropicModelConfig> {
         ...(request.tool_choice && { tool_choice: request.tool_choice }),
       }
 
-      const requestOptions = this._buildRequestOptions(request, this._compactionBetas(messages), options?.modelState)
+      const requestOptions = this._buildRequestOptions(request, this._compactionBetas(messages))
       const response = requestOptions ? await countTokens(params, requestOptions) : await countTokens(params)
 
       logger.debug(`total_tokens=<${response.input_tokens}> | native token count`)
@@ -786,6 +786,7 @@ export class AnthropicModel extends Model<AnthropicModelConfig> {
       ...(options?.systemPrompt !== undefined && { systemPrompt: options.systemPrompt }),
       ...(options?.toolSpecs !== undefined && { toolSpecs: options.toolSpecs }),
       ...(options?.deferredTools !== undefined && { deferredTools: options.deferredTools }),
+      ...(options?.modelState && { modelState: options.modelState }),
     })
     // The API rejects these on a compaction request.
     const {
@@ -797,7 +798,7 @@ export class AnthropicModel extends Model<AnthropicModelConfig> {
       ...rest,
       compaction: { type: 'summarize', ...(options?.instructions && { instructions: options.instructions }) },
     } as unknown as Anthropic.Beta.Messages.MessageCreateParamsStreaming
-    const requestOptions = this._buildRequestOptions(request, [COMPACTION_BETA])
+    const requestOptions = this._buildRequestOptions(request, [COMPACTION_BETA], options?.modelState)
 
     // On-demand compaction is only on the beta endpoint, which a narrower injected client may not have.
     const beta = (this._client as Partial<Pick<Anthropic, 'beta'>>).beta

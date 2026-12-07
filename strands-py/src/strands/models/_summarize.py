@@ -3,7 +3,7 @@
 import logging
 import threading
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ..types.content import ContentBlock, Message, Messages, SummaryBlock, SystemContentBlock
 from ..types.event_loop import Usage
@@ -58,6 +58,7 @@ async def _summarize_with_stream(
     instructions: str | None = None,
     cancel_signal: threading.Event | None = None,
     agent_metadata: "AgentMetadata | None" = None,
+    model_state: dict[str, Any] | None = None,
 ) -> SummarizeResult:
     """Summarize ``messages`` by sending them as a request that ends with one summarize instruction.
 
@@ -75,6 +76,7 @@ async def _summarize_with_stream(
         system_prompt_content=system_prompt_content,
         cancel_signal=cancel_signal,
         agent_metadata=agent_metadata,
+        model_state=model_state,
     ):
         if "stop" in event:
             stop_reason, reply, usage, _ = event["stop"]

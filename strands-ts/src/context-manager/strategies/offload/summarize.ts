@@ -322,6 +322,7 @@ export class SummarizeStrategy extends BaseOffloadStrategy {
       ...(instructions !== undefined && { instructions }),
       cancelSignal: agent.cancelSignal,
       ...(agent.agentMetadata && { agentMetadata: agent.agentMetadata }),
+      modelState: agent.modelState,
       ...(replay && {
         ...this._replayedTools(agent),
         ...(agent.systemPrompt !== undefined && { systemPrompt: agent.systemPrompt }),

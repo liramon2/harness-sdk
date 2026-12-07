@@ -16,6 +16,7 @@ import { TestModelProvider, collectGenerator } from '../../__fixtures__/model-te
 import { MaxTokensError, ModelError } from '../../errors.js'
 import { Model } from '../model.js'
 import { ModelInfo } from '../model-info.js'
+import { StateStore } from '../../state-store.js'
 import type { BaseModelConfig, StreamOptions } from '../model.js'
 import { createEmptyUsage, isModelStreamEvent, type ModelStreamEvent, type Usage } from '../streaming.js'
 import { DEFAULT_SUMMARIZE_INSTRUCTIONS, SUMMARIZE_GUARD } from '../summarize.js'
@@ -1181,8 +1182,9 @@ describe('summarize', () => {
   it('sends the agent metadata', async () => {
     const model = new RecordingModel()
     const agentMetadata = { sessionId: 'session' }
+    const modelState = new StateStore({ k: 'v' })
 
-    await model.summarize(history().slice(0, 2), { agentMetadata })
+    await model.summarize(history().slice(0, 2), { agentMetadata, modelState })
 
     expect(model.calls).toHaveLength(1)
     expect(turns(model.calls[0]!.messages)).toEqual(
@@ -1194,7 +1196,7 @@ describe('summarize', () => {
         }),
       ])
     )
-    expect(model.calls[0]!.options).toEqual({ agentMetadata })
+    expect(model.calls[0]!.options).toEqual({ agentMetadata, modelState })
   })
 
   it('adds a user turn after an assistant turn', async () => {

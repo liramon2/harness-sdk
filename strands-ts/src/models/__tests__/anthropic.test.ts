@@ -29,6 +29,7 @@ import { z } from 'zod'
 import { clearStructuredOutputSupport, toNativeOutputSchema } from '../native-output.js'
 import { zodSchemaToJsonSchema } from '../../tools/zod-utils.js'
 import { Model, type StreamOptions } from '../model.js'
+import { StateStore } from '../../state-store.js'
 
 /**
  * Helper to create a mock Anthropic client with streaming support
@@ -755,7 +756,6 @@ describe('AnthropicModel', () => {
         modelId: 'm1',
         params: { thinking: { type: 'adaptive' } },
       })
-      const { StateStore } = await import('../../state-store.js')
       const stateA = new StateStore()
       const stateB = new StateStore()
 
@@ -763,11 +763,14 @@ describe('AnthropicModel', () => {
       await collectIterator(provider.stream(messages, { modelState: stateA }))
       await collectIterator(provider.stream(messages, { modelState: stateB }))
 
-      expect((stream.mock.calls[0]?.[0] as any).thinking).toStrictEqual({ type: 'adaptive' })
-      expect((stream.mock.calls[1]?.[0] as any).thinking).toStrictEqual(dropBlockThinking)
-      expect((stream.mock.calls[2]?.[0] as any).thinking).toStrictEqual(dropBlockThinking)
-      expect((stream.mock.calls[3]?.[0] as any).thinking).toStrictEqual({ type: 'adaptive' })
-      expect(stream.mock.calls[3]?.[1]).toBeUndefined()
+      const calls = stream.mock.calls as unknown[][]
+      expect(calls.map((call) => (call[0] as any).thinking)).toStrictEqual([
+        { type: 'adaptive' },
+        dropBlockThinking,
+        dropBlockThinking,
+        { type: 'adaptive' },
+      ])
+      expect(calls[3]?.[1]).toBeUndefined()
       expect(stateA.get('dropStaleThinkingModelId')).toBe('m1')
       expect(stateB.get('dropStaleThinkingModelId')).toBeUndefined()
       warnSpy.mockRestore()
@@ -3758,10 +3761,13 @@ describe('AnthropicModel server-side summary', () => {
     const model = compactionModel(client)
     model.updateConfig({ params: { context_management: { edits: [] } } })
 
+    const modelState = new StateStore({ dropStaleThinkingModelId: 'claude-sonnet-5-5' })
+
     const result = await model.summarize(messages, {
       systemPrompt: 'sys',
       toolSpecs: [toolSpec],
       instructions: 'keep ids',
+      modelState,
     })
 
     expect(captured.request).toEqual({
@@ -3769,6 +3775,7 @@ describe('AnthropicModel server-side summary', () => {
       max_tokens: 1,
       stream: true,
       system: 'sys',
+      thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },
       tools: [{ name: 'read', description: 'Read a file', input_schema: { type: 'object' } }],
       messages: [
         { role: 'user', content: [{ type: 'text', text: 'hi' }] },
@@ -3776,7 +3783,9 @@ describe('AnthropicModel server-side summary', () => {
       ],
       compaction: { type: 'summarize', instructions: 'keep ids' },
     })
-    expect(captured.options).toEqual({ headers: { 'anthropic-beta': 'compact-2026-09-04' } })
+    expect(captured.options).toEqual({
+      headers: { 'anthropic-beta': 'compact-2026-09-04,thinking-binding-controls-2026-08-01' },
+    })
     expect(result).toEqual({ content: [storedCompaction('the summary', 's1')] })
   })
 

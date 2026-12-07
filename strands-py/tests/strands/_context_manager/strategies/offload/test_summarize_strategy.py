@@ -102,6 +102,7 @@ def _replay_kwargs(agent, instructions: str | None = None) -> dict:
         "instructions": instructions,
         "cancel_signal": agent._cancel_signal,
         "agent_metadata": agent._metadata,
+        "model_state": agent._model_state,
     }
 
 
@@ -624,6 +625,7 @@ class TestRunSummaryReplaysTheAgentRequest:
             "instructions": None,
             "cancel_signal": mock_agent._cancel_signal,
             "agent_metadata": mock_agent._metadata,
+            "model_state": mock_agent._model_state,
         }
 
     @pytest.mark.asyncio
@@ -1134,6 +1136,7 @@ class TestClientSideSummariesUseModelSummarize:
             "instructions": BLOCK_SUMMARY_INSTRUCTIONS,
             "cancel_signal": mock_agent._cancel_signal,
             "agent_metadata": mock_agent._metadata,
+            "model_state": mock_agent._model_state,
         }
 
     @pytest.mark.asyncio

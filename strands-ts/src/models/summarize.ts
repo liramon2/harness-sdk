@@ -66,6 +66,7 @@ export async function summarizeWithStream(
     ...(options?.deferredTools?.size ? { deferredTools: options.deferredTools } : {}),
     ...(cancelSignal && { cancelSignal }),
     ...(options?.agentMetadata && { agentMetadata: options.agentMetadata }),
+    ...(options?.modelState && { modelState: options.modelState }),
   }
 
   let stopReason: StopReason | undefined

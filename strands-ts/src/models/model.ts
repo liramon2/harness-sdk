@@ -349,6 +349,11 @@ export interface SummarizeOptions {
   agentMetadata?: AgentMetadata
 
   /**
+   * The invoking conversation's model state, as passed to `stream()`.
+   */
+  modelState?: StateStore
+
+  /**
    * Names of the tools in `toolSpecs` the request defers, as in {@link StreamOptions.deferredTools}.
    *
    * @internal

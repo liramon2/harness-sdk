@@ -900,7 +900,7 @@ async def test_summarize_base_sends_the_agent_metadata():
     model = RecordingModel()
     agent_metadata = AgentMetadata(session_id="session")
 
-    await model.summarize(HISTORY[:2], agent_metadata=agent_metadata)
+    await model.summarize(HISTORY[:2], agent_metadata=agent_metadata, model_state={"k": "v"})
 
     assert model.calls == [
         {
@@ -913,7 +913,7 @@ async def test_summarize_base_sends_the_agent_metadata():
             "tool_choice": None,
             "system_prompt_content": None,
             "invocation_state": None,
-            "model_state": None,
+            "model_state": {"k": "v"},
             "cancel_signal": None,
             "agent_metadata": agent_metadata,
         }

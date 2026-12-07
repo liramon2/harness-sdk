@@ -1485,6 +1485,7 @@ class AnthropicModel(Model):
         instructions: str | None = None,
         cancel_signal: threading.Event | None = None,
         agent_metadata: "AgentMetadata | None" = None,
+        model_state: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> SummarizeResult:
         """Summarize ``messages`` with Anthropic on-demand compaction.
@@ -1505,6 +1506,7 @@ class AnthropicModel(Model):
             instructions: Summarization instructions replacing the API's own prompt.
             cancel_signal: Event that aborts the base implementation's call.
             agent_metadata: Stable identity of the invoking agent, passed to the base implementation.
+            model_state: The invoking conversation's model state, which scopes the thinking drop_block latch.
             **kwargs: Additional keyword arguments for future extensibility.
 
         Returns:
@@ -1517,13 +1519,16 @@ class AnthropicModel(Model):
             "instructions": instructions,
             "cancel_signal": cancel_signal,
             "agent_metadata": agent_metadata,
+            "model_state": model_state,
             **kwargs,
         }
         if self.model_info.capabilities.server_side_summary is not True:
             return await super().summarize(messages, **base_kwargs)
 
         try:
-            result = await self._compact(messages, tool_specs, system_prompt, system_prompt_content, instructions)
+            result = await self._compact(
+                messages, tool_specs, system_prompt, system_prompt_content, instructions, model_state
+            )
         except anthropic.APIError as error:
             logger.warning(
                 "model_id=<%s>, error=<%s> | compaction request failed | summarizing client-side",
@@ -1544,9 +1549,12 @@ class AnthropicModel(Model):
         system_prompt: str | None,
         system_prompt_content: list[SystemContentBlock] | None,
         instructions: str | None,
+        model_state: dict[str, Any] | None,
     ) -> SummarizeResult:
         """Send ``messages`` as a compaction request; the result is empty when the response holds no compaction."""
-        request = self.format_request(messages, tool_specs, system_prompt, system_prompt_content=system_prompt_content)
+        request = self.format_request(
+            messages, tool_specs, system_prompt, system_prompt_content=system_prompt_content, model_state=model_state
+        )
         # The API rejects these on a compaction request.
         request.pop("stop_sequences", None)
         request.pop("context_management", None)

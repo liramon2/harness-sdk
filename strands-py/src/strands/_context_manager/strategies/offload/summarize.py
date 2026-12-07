@@ -313,6 +313,7 @@ class SummarizeStrategy(BaseOffloadStrategy):
             "instructions": instructions if replay else instructions or BLOCK_SUMMARY_INSTRUCTIONS,
             "cancel_signal": agent._cancel_signal,
             "agent_metadata": agent._metadata,
+            "model_state": agent._model_state,
         }
         if replay:
             system_prompt, system_prompt_content = split_system_prompt(agent.system_prompt_content)

@@ -367,6 +367,7 @@ function replayOptions(agent: LocalAgent, instructions?: string): Record<string,
     ...(instructions !== undefined && { instructions }),
     cancelSignal: agent.cancelSignal,
     agentMetadata: agent.agentMetadata,
+    modelState: agent.modelState,
     toolSpecs: [AGENT_TOOL],
     systemPrompt: AGENT_PROMPT,
   }
@@ -571,6 +572,7 @@ describe('a summarized run replays the agent request', () => {
       systemPrompt: AGENT_PROMPT,
       cancelSignal: agent.cancelSignal,
       agentMetadata: agent.agentMetadata,
+      modelState: agent.modelState,
     })
   })
 
@@ -886,6 +888,7 @@ describe('server-side summary', () => {
       systemPrompt: 'be terse',
       toolSpecs: [toolSpec],
       cancelSignal: agent.cancelSignal,
+      modelState: agent.modelState,
       ...instructions,
     })
   })
@@ -1266,6 +1269,7 @@ describe('client-side summaries use Model.summarize', () => {
       instructions: BLOCK_SUMMARY_INSTRUCTIONS,
       cancelSignal: agent.cancelSignal,
       agentMetadata: agent.agentMetadata,
+      modelState: agent.modelState,
     })
   })
 

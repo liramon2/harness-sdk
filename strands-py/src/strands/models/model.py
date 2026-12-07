@@ -423,6 +423,7 @@ class Model(abc.ABC):
         instructions: str | None = None,
         cancel_signal: threading.Event | None = None,
         agent_metadata: "AgentMetadata | None" = None,
+        model_state: dict[str, Any] | None = None,
         **kwargs: Any,
     ) -> SummarizeResult:
         """Summarize ``messages``.
@@ -451,6 +452,7 @@ class Model(abc.ABC):
             cancel_signal: Event that aborts the call.
             agent_metadata: Stable identity of the invoking agent, as passed to :meth:`stream`. A provider may consult
                 it to derive a prompt-cache routing key, so a replay can share the agent's cache.
+            model_state: The invoking conversation's model state, as passed to :meth:`stream`.
             **kwargs: Additional keyword arguments for future extensibility.
 
         Returns:
@@ -465,6 +467,7 @@ class Model(abc.ABC):
             instructions=instructions,
             cancel_signal=cancel_signal,
             agent_metadata=agent_metadata,
+            model_state=model_state,
         )
 
     def estimate_utilization(self, input_tokens: int) -> float:

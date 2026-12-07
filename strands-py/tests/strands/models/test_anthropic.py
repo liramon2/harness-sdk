@@ -3552,11 +3552,14 @@ async def test_summarize_sends_compaction_request_and_stores_block(anthropic_cli
     )
     messages = [{"role": "user", "content": [{"text": "hi"}]}, {"role": "assistant", "content": [{"text": "yo"}]}]
 
-    result = await model.summarize(messages, system_prompt="sys", instructions="keep ids")
+    model_state = {"drop_stale_thinking_model_id": "claude-sonnet-5-5"}
+
+    result = await model.summarize(messages, system_prompt="sys", instructions="keep ids", model_state=model_state)
 
     request = anthropic_client.beta.messages.stream.call_args.kwargs
+    assert request["thinking"]["block_binding"] == {"prefix_mismatch_behavior": "drop_block"}
     assert request["extra_body"]["compaction"] == {"type": "summarize", "instructions": "keep ids"}
-    assert request["extra_headers"]["anthropic-beta"] == "compact-2026-09-04"
+    assert request["extra_headers"]["anthropic-beta"] == "thinking-binding-controls-2026-08-01,compact-2026-09-04"
     assert "stop_sequences" not in request
     assert request["system"] == "sys"
     assert len(request["messages"]) == 2
@@ -3646,7 +3649,9 @@ async def test_summarize_uses_the_base_implementation_without_a_compaction_block
     messages = [{"role": "user", "content": [{"text": "hi"}]}]
 
     with unittest.mock.patch.object(Model, "summarize", return_value=_BASE_RESULT) as base_summarize:
-        result = await model.summarize(messages, instructions="keep ids", agent_metadata=_AGENT_METADATA)
+        result = await model.summarize(
+            messages, instructions="keep ids", agent_metadata=_AGENT_METADATA, model_state={"k": "v"}
+        )
 
     base_summarize.assert_awaited_once_with(
         messages,
@@ -3656,6 +3661,7 @@ async def test_summarize_uses_the_base_implementation_without_a_compaction_block
         instructions="keep ids",
         cancel_signal=None,
         agent_metadata=_AGENT_METADATA,
+        model_state={"k": "v"},
     )
     assert result == SummarizeResult(
         content=_BASE_RESULT.content,
@@ -3738,7 +3744,11 @@ async def test_summarize_without_the_capability_uses_the_base_implementation(ant
 
     with unittest.mock.patch.object(Model, "summarize", return_value=base_result) as base_summarize:
         result = await model.summarize(
-            messages, system_prompt="sys", instructions="keep ids", agent_metadata=_AGENT_METADATA
+            messages,
+            system_prompt="sys",
+            instructions="keep ids",
+            agent_metadata=_AGENT_METADATA,
+            model_state={"k": "v"},
         )
 
     assert result is base_result
@@ -3750,6 +3760,7 @@ async def test_summarize_without_the_capability_uses_the_base_implementation(ant
         instructions="keep ids",
         cancel_signal=None,
         agent_metadata=_AGENT_METADATA,
+        model_state={"k": "v"},
     )
     anthropic_client.beta.messages.stream.assert_not_called()
 
