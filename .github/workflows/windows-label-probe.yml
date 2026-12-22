@@ -1,0 +1,29 @@
+name: Windows label probe
+on:
+  push:
+    branches: [ci/windows-label-probe]
+jobs:
+  single-ec2:
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}-windows-ec2-2022-medium
+    steps:
+      - run: echo single-ec2
+  multi-ec2:
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - image:windows-ec2-2022
+      - instance-size:medium
+      - multi-ec2
+    steps:
+      - run: echo multi-ec2
+  single-container:
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}-windows-1.0-medium
+    steps:
+      - run: echo single-container
+  multi-container:
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - image:windows-3.0
+      - instance-size:medium
+      - multi-container
+    steps:
+      - run: echo multi-container
