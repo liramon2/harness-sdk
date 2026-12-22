@@ -31,7 +31,7 @@ jobs:
     name: Pack Install
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
       - name: Checkout code

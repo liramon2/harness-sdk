@@ -26,7 +26,7 @@ jobs:
     name: ${{ matrix.os-name }}
     permissions:
       contents: read
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ format('codebuild-fork-test-2-{0}-{1}{2}', github.run_id, github.run_attempt, (matrix.runner == 'windows-latest' && '-windows-ec2-2022-medium') || (matrix.runner == 'macos-latest' && '-fleet-fork-macos-fleet') || '') }}
     timeout-minutes: 20
     strategy:
       fail-fast: false

@@ -27,7 +27,7 @@ permissions: {}
 jobs:
   analyze:
     name: Analyze
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 10
     steps:
       # The base revision supplies the analysis scripts and pinned tool

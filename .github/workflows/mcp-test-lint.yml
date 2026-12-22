@@ -10,7 +10,7 @@ on:
 jobs:
   test-lint:
     name: Test and Lint
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       contents: read
     defaults:

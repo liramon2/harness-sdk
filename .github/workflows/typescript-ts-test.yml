@@ -12,7 +12,7 @@ jobs:
     name: Test (Node ${{ matrix.node-version }} on ${{ matrix.os }})
     permissions:
       contents: read
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ format('codebuild-fork-test-2-{0}-{1}{2}', github.run_id, github.run_attempt, (matrix.os == 'windows-latest' && '-windows-ec2-2022-medium') || (matrix.os == 'macos-latest' && '-fleet-fork-macos-fleet') || '') }}
     # The Windows legs take about 9 min and the slowest passing run took 17; 30 min replaces the 6-hour default.
     timeout-minutes: 30
     strategy:

@@ -29,7 +29,7 @@ jobs:
   test-lint:
     name: ${{ matrix.os == 'windows-latest' && 'Test and Lint (Windows)' || 'Test and Lint' }}
     if: inputs.rust-checks
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ format('codebuild-fork-test-2-{0}-{1}{2}', github.run_id, github.run_attempt, (matrix.os == 'windows-latest' && '-windows-ec2-2022-medium') || (matrix.os == 'macos-latest' && '-fleet-fork-macos-fleet') || '') }}
     strategy:
       fail-fast: false
       matrix:
@@ -96,7 +96,7 @@ jobs:
   msrv:
     name: MSRV
     if: inputs.rust-checks
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -116,7 +116,7 @@ jobs:
   deny:
     name: Dependency policy
     if: inputs.rust-checks
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -136,7 +136,7 @@ jobs:
   # Runs even with rust-checks off: the fixtures are written by strands-ts and harness-ts source.
   conformance:
     name: Conformance fixtures
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     timeout-minutes: 20
     permissions:
       contents: read

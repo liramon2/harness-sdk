@@ -23,7 +23,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   check-api:
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       contents: read
     steps:

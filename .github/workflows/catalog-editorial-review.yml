@@ -28,7 +28,7 @@ permissions:
 jobs:
   flag-editorial-fields:
     name: Flag editorial catalog fields
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       # The review script parses entry YAML with js-yaml, which github-script
       # doesn't bundle. Installed from the registry into the (empty) workspace

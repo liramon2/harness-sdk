@@ -38,7 +38,7 @@ jobs:
     name: Check access
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       approval-env: ${{ steps.auth.outputs.result }}
     steps:
@@ -63,7 +63,7 @@ jobs:
 
   integration-test:
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ format('codebuild-fork-test-2-{0}-{1}{2}', github.run_id, github.run_attempt, (matrix.os == 'windows-latest' && '-windows-ec2-2022-medium') || (matrix.os == 'macos-latest' && '-fleet-fork-macos-fleet') || '') }}
     strategy:
       fail-fast: false
       matrix:

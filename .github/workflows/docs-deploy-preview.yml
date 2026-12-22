@@ -16,7 +16,7 @@ jobs:
     name: Authorization Check
     if: github.event.action != 'closed'
     permissions: read-all
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
     steps:
@@ -29,7 +29,7 @@ jobs:
 
   build-and-deploy:
     name: Build and Deploy Preview
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     needs: authorization-check
     environment:
       name: ${{ needs.authorization-check.outputs.approval-env }}
@@ -317,7 +317,7 @@ jobs:
   retire-preview:
     name: Retire Preview Deployment
     if: github.event.action == 'closed'
-    runs-on: ubuntu-latest
+    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       deployments: write
     steps:
