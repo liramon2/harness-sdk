@@ -44,10 +44,7 @@ jobs:
     name: Check access
     permissions:
       contents: read
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
       # Head resolved once in the authorization job so downstream jobs act on
@@ -76,10 +73,7 @@ jobs:
       # These both are needed to add the `strands-running` label to issues and prs
       issues: write
       pull-requests: write
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     steps:
       - name: Parse input
         id: parse
@@ -103,10 +97,7 @@ jobs:
       issues: read
       pull-requests: read
       id-token: write # Required for OIDC
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     timeout-minutes: 60
     steps:
       
@@ -128,10 +119,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     timeout-minutes: 30
     steps:
       - name: Execute write operations

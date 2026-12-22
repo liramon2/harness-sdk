@@ -33,10 +33,7 @@ jobs:
   validate-call-ref:
     name: Validate workflow_call ref
     if: inputs.ref != ''
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
     steps:
@@ -61,10 +58,7 @@ jobs:
       (needs.validate-call-ref.result == 'success' || needs.validate-call-ref.result == 'skipped')
     permissions:
       contents: read
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
     steps:
@@ -81,10 +75,7 @@ jobs:
 
   integration-test:
     name: Run integration tests
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     needs: authorization-check
     if: always() && needs.authorization-check.result == 'success'
     environment:

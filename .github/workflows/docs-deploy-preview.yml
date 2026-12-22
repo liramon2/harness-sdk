@@ -16,10 +16,7 @@ jobs:
     name: Authorization Check
     if: github.event.action != 'closed'
     permissions: read-all
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
     steps:
@@ -32,10 +29,7 @@ jobs:
 
   build-and-deploy:
     name: Build and Deploy Preview
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     needs: authorization-check
     environment:
       name: ${{ needs.authorization-check.outputs.approval-env }}
@@ -323,10 +317,7 @@ jobs:
   retire-preview:
     name: Retire Preview Deployment
     if: github.event.action == 'closed'
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       deployments: write
     steps:

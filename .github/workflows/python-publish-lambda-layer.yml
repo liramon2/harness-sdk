@@ -37,10 +37,7 @@ on:
 
 jobs:
   validate:
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions: {}
     steps:
       - name: Validate confirmation
@@ -55,10 +52,7 @@ jobs:
 
   package-and-upload:
     needs: validate
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     strategy:
       matrix:
         python-version: ${{ inputs.python_version == 'ALL' && fromJson('["3.10", "3.11", "3.12", "3.13"]') || fromJson(format('["{0}"]', inputs.python_version)) }}
@@ -112,10 +106,7 @@ jobs:
 
   publish-layer:
     needs: package-and-upload
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     strategy:
       matrix:
         python-version: ${{ inputs.python_version == 'ALL' && fromJson('["3.10", "3.11", "3.12", "3.13"]') || fromJson(format('["{0}"]', inputs.python_version)) }}

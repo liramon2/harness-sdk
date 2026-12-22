@@ -39,10 +39,7 @@ concurrency:
 jobs:
   scan-commits:
     name: Resolve SHA and validate version
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
     outputs:
@@ -207,10 +204,7 @@ jobs:
   inspect:
     name: Inspect Python dists
     needs: package-build
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
     steps:
@@ -305,10 +299,7 @@ jobs:
       needs.security-audit.result == 'success' &&
       needs.package-build.result == 'success' &&
       needs.inspect.result == 'success'
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
     steps:
@@ -370,10 +361,7 @@ jobs:
     name: Wait for reviewer approvals
     needs: [scan-commits, draft-notes]
     if: inputs.dry_run != true
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     environment:
       # Shared with release-typescript.yml. Configure reviewers + main-only
       # deployment branches in repo settings.
@@ -398,10 +386,7 @@ jobs:
     name: Create GitHub release
     needs: [scan-commits, draft-notes, approve-release]
     if: inputs.dry_run != true
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: write
       # discussions: write lets the announcement step below create the
@@ -512,10 +497,7 @@ jobs:
     name: Publish to PyPI
     needs: [inspect, approve-release, create-gh-release]
     if: inputs.dry_run != true
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     environment:
       name: pypi
       url: https://pypi.org/p/strands-agents
@@ -540,10 +522,7 @@ jobs:
     name: Verify version on PyPI
     needs: [publish-pypi]
     if: inputs.dry_run != true
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions: {}
     steps:
       - name: Poll PyPI for the new version

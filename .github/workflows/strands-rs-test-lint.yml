@@ -44,10 +44,14 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Enable long paths
+      - name: Prepare Windows runner
         if: runner.os == 'Windows'
         working-directory: ${{ github.workspace }}
-        run: git config --system core.longpaths true
+        run: |
+          git config --system core.longpaths true
+          New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
+          # Git Bash backs `shell: bash` steps; the image only puts Git\cmd on PATH.
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:ProgramFiles\Git\bin"
       - name: Checkout code
         uses: actions/checkout@v7
         with:
@@ -104,10 +108,7 @@ jobs:
   msrv:
     name: MSRV
     if: inputs.rust-checks
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     timeout-minutes: 30
     permissions:
       contents: read
@@ -127,10 +128,7 @@ jobs:
   deny:
     name: Dependency policy
     if: inputs.rust-checks
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     timeout-minutes: 20
     permissions:
       contents: read
@@ -150,10 +148,7 @@ jobs:
   # Runs even with rust-checks off: the fixtures are written by strands-ts and harness-ts source.
   conformance:
     name: Conformance fixtures
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     timeout-minutes: 20
     permissions:
       contents: read

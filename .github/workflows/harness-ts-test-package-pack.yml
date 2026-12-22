@@ -25,10 +25,7 @@ jobs:
     name: Pack Install
     permissions:
       contents: read
-    runs-on:
-      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ github.job }}-${{ strategy.job-index }}-linux
-      - buildspec-override:true
+    runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     defaults:
       run:
         working-directory: harness-ts
