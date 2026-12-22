@@ -78,7 +78,8 @@ describe('LocalFileStorage', () => {
       expect(await storage.read('key.txt')).toEqual(data)
     })
 
-    it.skipIf(process.platform === 'win32')('cleans up tmp file on rename failure', async () => {
+    // Root ignores directory permissions, so the rename never fails.
+    it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('cleans up tmp file on rename failure', async () => {
       const { mkdir, chmod, readdir } = await import('node:fs/promises')
       const dir = join(baseDir, 'readonly')
       await mkdir(dir, { recursive: true })

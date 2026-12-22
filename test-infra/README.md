@@ -69,6 +69,19 @@ export STRANDS_TEST_INFRA_DEPLOYMENT_REGION=us-east-1
 npx cdk deploy
 ```
 
+### Deploy the CodeBuild GitHub Actions runner
+
+The runner stack references a CodeConnections connection that an org or repo owner created outside CDK; it never
+creates one. It deploys into the connection's region and only when the connection ARN is set:
+
+```sh
+export STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN=arn:aws:codeconnections:<region>:<account>:connection/<id>
+export STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL=https://github.com/<owner>/harness-sdk
+npx cdk deploy StrandsCodeBuildRunnerStack
+```
+
+Jobs opt in with `runs-on: codebuild-<project-name>-${{ github.run_id }}-${{ github.run_attempt }}`.
+
 ### Run tests against the deployed stack
 
 Integration tests import `ssmParameterPath` from `lib/constants.ts` and resolve resource IDs at runtime:
@@ -104,6 +117,10 @@ All resources use `DESTROY` removal policies — `cdk destroy` cleans up everyth
 | `STRANDS_TEST_INFRA_INTERNAL`           | Env var (`=true`)                   | Attach internal legacy policy + GitHub OIDC trust | `false`                   |
 | `STRANDS_TEST_INFRA_DEPLOYMENT_ACCOUNT` | Env var                             | Target AWS account                                | Inferred from CLI profile |
 | `STRANDS_TEST_INFRA_DEPLOYMENT_REGION`  | Env var                             | Target AWS region                                 | Inferred from CLI profile |
+| `STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN` | Env var                       | Existing CodeConnections connection; adds `StrandsCodeBuildRunnerStack` in its region | Unset (no runner stack) |
+| `STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL` | Env var                       | GitHub repo the runner serves (required with the ARN) | —                     |
+| `STRANDS_TEST_INFRA_CODEBUILD_PROJECT_NAME`   | Env var                       | Runner project name used in `runs-on` labels      | `harness-sdk-runner`      |
+| `STRANDS_TEST_INFRA_CODEBUILD_ALLOWED_ACTOR_IDS` | Env var (`=id1,id2`)       | GitHub user IDs allowed to start runner jobs      | Any actor                 |
 
 ## Internal mode
 

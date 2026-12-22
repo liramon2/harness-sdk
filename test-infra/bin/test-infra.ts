@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib';
 import { StrandsTestInfraStack } from '../lib/stacks/test-infra-stack';
+import { CodeBuildRunnerStack } from '../lib/stacks/codebuild-runner-stack';
 import { TestFeature, VALID_TEST_FEATURES } from '../lib/constants';
 
 const app = new cdk.App();
@@ -42,3 +43,20 @@ new StrandsTestInfraStack(app, 'StrandsTestInfraStack', {
   testFeatures,
   internal,
 });
+
+// The runner stack exists only when a connection is supplied; the connection itself is never created here.
+const connectionArn = process.env.STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN;
+if (connectionArn) {
+  const repositoryUrl = process.env.STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL;
+  if (!repositoryUrl) {
+    throw new Error('STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL is required with STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN.');
+  }
+  new CodeBuildRunnerStack(app, 'StrandsCodeBuildRunnerStack', {
+    // The project must live in the connection's region.
+    env: { account, region: cdk.Arn.split(connectionArn, cdk.ArnFormat.SLASH_RESOURCE_NAME).region },
+    connectionArn,
+    repositoryUrl,
+    projectName: process.env.STRANDS_TEST_INFRA_CODEBUILD_PROJECT_NAME ?? 'harness-sdk-runner',
+    allowedActorIds: process.env.STRANDS_TEST_INFRA_CODEBUILD_ALLOWED_ACTOR_IDS?.split(',').filter(Boolean),
+  });
+}

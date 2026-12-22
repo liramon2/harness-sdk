@@ -1,0 +1,62 @@
+import * as cdk from 'aws-cdk-lib';
+import { Template, Match } from 'aws-cdk-lib/assertions';
+import { CodeBuildRunnerStack } from '../lib/stacks/codebuild-runner-stack';
+
+const CONNECTION_ARN = 'arn:aws:codeconnections:us-east-2:123456789012:connection/abc';
+
+function synth(allowedActorIds?: string[]): Template {
+  const stack = new CodeBuildRunnerStack(new cdk.App(), 'Runner', {
+    env: { account: '123456789012', region: 'us-east-2' },
+    connectionArn: CONNECTION_ARN,
+    repositoryUrl: 'https://github.com/example/harness-sdk',
+    projectName: 'runner',
+    allowedActorIds,
+  });
+  return Template.fromStack(stack);
+}
+
+test('creates a runner project on the given connection with no host kernel and no connection resource', () => {
+  const template = synth(['111', '222']);
+
+  template.resourceCountIs('AWS::CodeConnections::Connection', 0);
+  template.hasResourceProperties('AWS::CodeBuild::Project', {
+    Name: 'runner',
+    Source: {
+      Type: 'GITHUB',
+      Location: 'https://github.com/example/harness-sdk',
+      Auth: { Type: 'CODECONNECTIONS', Resource: CONNECTION_ARN },
+    },
+    Environment: Match.objectLike({ Image: 'aws/codebuild/standard:8.0', HostKernel: Match.absent() }),
+    Triggers: {
+      Webhook: true,
+      BuildType: 'BUILD',
+      FilterGroups: [
+        [
+          { Type: 'EVENT', Pattern: 'WORKFLOW_JOB_QUEUED' },
+          { Type: 'ACTOR_ACCOUNT_ID', Pattern: '^(111|222)$' },
+        ],
+      ],
+    },
+  });
+  template.hasResourceProperties('AWS::IAM::Role', {
+    Policies: [
+      {
+        PolicyName: 'Runner',
+        PolicyDocument: {
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Action: ['codeconnections:GetConnection', 'codeconnections:GetConnectionToken'],
+              Resource: CONNECTION_ARN,
+            }),
+          ]),
+        },
+      },
+    ],
+  });
+});
+
+test('omits the actor filter when no actors are given', () => {
+  synth().hasResourceProperties('AWS::CodeBuild::Project', {
+    Triggers: Match.objectLike({ FilterGroups: [[{ Type: 'EVENT', Pattern: 'WORKFLOW_JOB_QUEUED' }]] }),
+  });
+});
