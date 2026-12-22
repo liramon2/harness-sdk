@@ -23,7 +23,9 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   check-api:
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     steps:

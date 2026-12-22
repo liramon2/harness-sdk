@@ -17,7 +17,9 @@ jobs:
     name: Check access
     permissions:
       contents: read
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
     steps:
@@ -38,7 +40,9 @@ jobs:
     permissions:
       actions: write
       contents: read
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     steps:
       - name: Trigger Strands Command Workflow
         uses: actions/github-script@v9

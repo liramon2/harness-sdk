@@ -55,7 +55,11 @@ jobs:
           os-name: 'macOS'
           python-version: "3.14"
       fail-fast: true
-    runs-on: ${{ format('codebuild-fork-test-2-{0}-{1}{2}', github.run_id, github.run_attempt, (matrix.os == 'windows-latest' && '-windows-ec2-2022-medium') || (matrix.os == 'macos-latest' && '-fleet-fork-macos-fleet') || '') }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ (matrix.os == 'windows-latest' && 'image:windows-ec2-2022') || (matrix.os == 'macos-latest' && 'fleet:fork-macos-fleet') || 'default-image' }}
+      - ${{ matrix.os == 'windows-latest' && 'instance-size:medium' || 'default-size' }}
+      - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.os }}
     # Successful unit-test legs run in ~3-4 min (slowest observed ~16 min);
     # 25 min caps a hung step instead of letting it run to the 6-hour default.
     timeout-minutes: 25
@@ -95,7 +99,9 @@ jobs:
     # 1.x to verify against the real package that `import strands` succeeds and the MCP client suite passes, including
     # the legacy 2025-11-25 task workflow, which is 1.x-only. The modern-protocol integ tests
     # (tests_integ/mcp/test_mcp_client_v2.py) require 2.x, so they run in the integration-test workflow's main scope.
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 10
     permissions:
       contents: read
@@ -140,7 +146,9 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     # Lint typically runs in ~2 min; 20 min caps a hung step instead of
     # letting it run to the 6-hour default.
     timeout-minutes: 20

@@ -51,7 +51,9 @@ jobs:
   validate-call-ref:
     name: Validate workflow_call ref
     if: inputs.ref != ''
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     # Reject ref shapes that could check out untrusted code:
@@ -89,7 +91,9 @@ jobs:
       (needs.validate-call-ref.result == 'success' || needs.validate-call-ref.result == 'skipped')
     permissions:
       contents: read
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
     steps:
@@ -111,7 +115,9 @@ jobs:
 
   run-integration-tests:
     name: Run integration tests
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     needs: authorization-check
     if: always() && needs.authorization-check.result == 'success'
     outputs:
@@ -221,7 +227,9 @@ jobs:
           if-no-files-found: ignore
 
   upload-metrics:
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     needs: run-integration-tests
     # STRANDS_INTEG_TEST_ROLE trusts only jobs that run in an approval environment.
     environment:

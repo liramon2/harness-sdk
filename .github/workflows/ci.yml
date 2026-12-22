@@ -13,7 +13,9 @@ concurrency:
 jobs:
   detect-changes:
     name: Detect Changes
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       pull-requests: read
       contents: read
@@ -148,7 +150,9 @@ jobs:
     # to a vulnerable version); pre-existing advisories do not block.
     # PR-only: it needs a base ref to diff, so it is skipped on dispatch.
     if: github.event_name == 'pull_request'
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     steps:
@@ -256,7 +260,9 @@ jobs:
     name: PR Metrics Scripts
     needs: detect-changes
     if: needs.detect-changes.outputs.pr-metrics == 'true'
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     steps:
@@ -279,7 +285,9 @@ jobs:
     name: Integ Metrics
     needs: detect-changes
     if: needs.detect-changes.outputs.integ-metrics == 'true'
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     steps:
@@ -303,7 +311,9 @@ jobs:
     name: Markdown Line Length
     needs: detect-changes
     if: needs.detect-changes.outputs.markdown == 'true'
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     steps:
@@ -326,7 +336,9 @@ jobs:
     name: Rust Parity Map
     needs: detect-changes
     if: needs.detect-changes.outputs.parity == 'true'
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     steps:
@@ -359,7 +371,9 @@ jobs:
         markdown,
         parity,
       ]
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions: {}
     steps:
       - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1

@@ -27,7 +27,9 @@ permissions: {}
 jobs:
   analyze:
     name: Analyze
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 10
     steps:
       # The base revision supplies the analysis scripts and pinned tool

@@ -13,7 +13,11 @@ on:
 jobs:
   tui-integration:
     name: ${{ matrix.os-name }}
-    runs-on: ${{ format('codebuild-fork-test-2-{0}-{1}{2}', github.run_id, github.run_attempt, (matrix.runner == 'windows-latest' && '-windows-ec2-2022-medium') || (matrix.runner == 'macos-latest' && '-fleet-fork-macos-fleet') || '') }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ (matrix.runner == 'windows-latest' && 'image:windows-ec2-2022') || (matrix.runner == 'macos-latest' && 'fleet:fork-macos-fleet') || 'default-image' }}
+      - ${{ matrix.runner == 'windows-latest' && 'instance-size:medium' || 'default-size' }}
+      - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.runner }}
     timeout-minutes: 20
     permissions:
       contents: read

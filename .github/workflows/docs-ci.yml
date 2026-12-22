@@ -14,7 +14,9 @@ defaults:
 jobs:
   ci:
     name: CI
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     steps:
       - name: Checkout
         uses: actions/checkout@v7

@@ -10,7 +10,9 @@ on:
 jobs:
   test-lint:
     name: Test and Lint
-    runs-on: codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on:
+      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
     defaults:
