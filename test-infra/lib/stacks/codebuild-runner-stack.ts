@@ -70,6 +70,8 @@ export class CodeBuildRunnerStack extends cdk.Stack {
         buildSpec: codebuild.BuildSpec.fromObjectToYaml({
           version: '0.2',
           'run-as': RUNNER_USER,
+          // The image sets HOME=/root, which the runner user cannot read; git writes its global config there.
+          env: { variables: { HOME: `/home/${RUNNER_USER}` } },
           phases: {
             install: {
               'run-as': 'root',
