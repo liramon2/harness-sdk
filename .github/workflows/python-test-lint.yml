@@ -57,7 +57,7 @@ jobs:
       fail-fast: true
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
-      - ${{ (matrix.os == 'windows' && 'image:windows-ec2-2022') || (matrix.os == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
+      - ${{ (matrix.os == 'windows' && 'image:windows-1.0') || (matrix.os == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.os }}
       - ${{ matrix.os == 'ubuntu' && 'buildspec-override:true' || 'no-buildspec' }}
     # Successful unit-test legs run in ~3-4 min (slowest observed ~16 min);
@@ -69,6 +69,21 @@ jobs:
       run:
         working-directory: strands-py
     steps:
+      - name: Print Windows environment
+        if: runner.os == 'Windows'
+        shell: powershell
+        working-directory: ${{ github.workspace }}
+        run: |
+          # Image defaults, before Prepare Windows runner changes them.
+          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName, DisplayVersion, CurrentBuild, UBR | Format-List
+          "LongPathsEnabled: $((Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -ErrorAction SilentlyContinue).LongPathsEnabled)"
+          "git core.longpaths: $(git config --system --get core.longpaths)"
+          "bash: $((Get-Command bash -ErrorAction SilentlyContinue).Source)"
+          "pwsh: $((Get-Command pwsh -ErrorAction SilentlyContinue).Source)"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          "MSVC: $(if (Test-Path $vswhere) { & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath })"
+          "rustup host: $(rustup show 2>$null | Select-String 'Default host')"
+          exit 0
       - name: Prepare Windows runner
         if: runner.os == 'Windows'
         working-directory: ${{ github.workspace }}
