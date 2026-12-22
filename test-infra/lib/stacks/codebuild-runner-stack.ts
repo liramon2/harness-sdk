@@ -71,8 +71,18 @@ export class CodeBuildRunnerStack extends cdk.Stack {
           version: '0.2',
           'run-as': RUNNER_USER,
           // The image sets HOME=/root, which the runner user cannot read; git writes its global config there.
-          // Rust stays in the image's /root install, whose bin dir is already on PATH.
-          env: { variables: { HOME: `/home/${RUNNER_USER}`, CARGO_HOME: '/root/.cargo', RUSTUP_HOME: '/root/.rustup' } },
+          // rustup stays in the image's /root/.cargo (already on PATH); toolchains install fresh in the runner's home,
+          // since rust-toolchain.toml pins a different version than the image ships.
+          env: {
+            variables: {
+              HOME: `/home/${RUNNER_USER}`,
+              CARGO_HOME: '/root/.cargo',
+              RUSTUP_HOME: `/home/${RUNNER_USER}/.rustup`,
+              // setup-python's builds load libpython from this path, so the MCP stdio test servers can start.
+              // Set here, not on the project, because Windows builds would get this Linux path too.
+              AGENT_TOOLSDIRECTORY: TOOL_CACHE,
+            },
+          },
           phases: {
             install: {
               'run-as': 'root',
@@ -82,7 +92,7 @@ export class CodeBuildRunnerStack extends cdk.Stack {
                 `mkdir -p ${TOOL_CACHE} && chown ${RUNNER_USER} ${TOOL_CACHE}`,
                 // The image installs rustup and other toolchains under /root; let the runner reach and update them.
                 'chmod 711 /root',
-                `chown -R ${RUNNER_USER} /root/.cargo /root/.rustup`,
+                `chown -R ${RUNNER_USER} /root/.cargo`,
               ],
             },
           },
@@ -94,8 +104,6 @@ export class CodeBuildRunnerStack extends cdk.Stack {
         type: 'LINUX_CONTAINER',
         computeType: 'BUILD_GENERAL1_LARGE',
         image: 'aws/codebuild/standard:8.0',
-        // setup-python's builds load libpython from this path, so the MCP stdio test servers can start.
-        environmentVariables: [{ name: 'AGENT_TOOLSDIRECTORY', value: TOOL_CACHE }],
       },
       // Without the WORKFLOW_JOB_QUEUED filter the webhook starts plain builds instead of runners.
       triggers: { webhook: true, buildType: 'BUILD', filterGroups: [filterGroup] },
