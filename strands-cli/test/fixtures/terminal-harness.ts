@@ -106,6 +106,8 @@ export async function runTuiCommand(options: {
 export function expectRestoredTerminal(result: TuiResult): void {
   const enterAlternateScreen = '\u001b[?1049h'
   const leaveAlternateScreen = '\u001b[?1049l'
+  // POC debug: show the raw PTY output so missing alternate-screen sequences are visible.
+  console.log('TUI output:', JSON.stringify(result.output.slice(0, 3000)))
 
   if (result.inputModeRestored !== null) {
     expect(result.inputModeRestored).toBe(true)
