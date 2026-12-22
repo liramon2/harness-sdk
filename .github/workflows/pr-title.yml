@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   validate-pr-title:
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       pull-requests: read
     steps:

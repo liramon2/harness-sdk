@@ -27,15 +27,15 @@ env:
 
 jobs:
   test-lint:
-    name: ${{ matrix.os == 'strands-agents_windows-latest_4-core' && 'Test and Lint (Windows)' || 'Test and Lint' }}
+    name: ${{ matrix.os == 'windows-latest' && 'Test and Lint (Windows)' || 'Test and Lint' }}
     if: inputs.rust-checks
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [strands-agents_ubuntu-latest_4-core, strands-agents_windows-latest_4-core]
+        os: [ubuntu-latest, windows-latest]
         exclude:
-          - os: ${{ !inputs.windows && 'strands-agents_windows-latest_4-core' || 'none' }}
+          - os: ${{ !inputs.windows && 'windows-latest' || 'none' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -96,7 +96,7 @@ jobs:
   msrv:
     name: MSRV
     if: inputs.rust-checks
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
@@ -116,7 +116,7 @@ jobs:
   deny:
     name: Dependency policy
     if: inputs.rust-checks
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
@@ -136,7 +136,7 @@ jobs:
   # Runs even with rust-checks off: the fixtures are written by strands-ts and harness-ts source.
   conformance:
     name: Conformance fixtures
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read

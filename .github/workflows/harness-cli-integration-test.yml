@@ -38,7 +38,7 @@ jobs:
     name: Check access
     permissions:
       contents: read
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     outputs:
       approval-env: ${{ steps.auth.outputs.result }}
     steps:
@@ -68,8 +68,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: strands-agents_ubuntu-latest_4-core, name: Run integration tests }
-          - { os: strands-agents_windows-latest_4-core, name: Run integration tests (Windows) }
+          - { os: ubuntu-latest, name: Run integration tests }
+          - { os: windows-latest, name: Run integration tests (Windows) }
     needs: authorization-check
     if: always() && needs.authorization-check.result == 'success'
     environment:
