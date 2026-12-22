@@ -71,7 +71,8 @@ export class CodeBuildRunnerStack extends cdk.Stack {
           version: '0.2',
           'run-as': RUNNER_USER,
           // The image sets HOME=/root, which the runner user cannot read; git writes its global config there.
-          env: { variables: { HOME: `/home/${RUNNER_USER}` } },
+          // Rust stays in the image's /root install, whose bin dir is already on PATH.
+          env: { variables: { HOME: `/home/${RUNNER_USER}`, CARGO_HOME: '/root/.cargo', RUSTUP_HOME: '/root/.rustup' } },
           phases: {
             install: {
               'run-as': 'root',
@@ -79,6 +80,9 @@ export class CodeBuildRunnerStack extends cdk.Stack {
                 `id ${RUNNER_USER} || useradd -m ${RUNNER_USER}`,
                 `echo '${RUNNER_USER} ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/${RUNNER_USER}`,
                 `mkdir -p ${TOOL_CACHE} && chown ${RUNNER_USER} ${TOOL_CACHE}`,
+                // The image installs rustup and other toolchains under /root; let the runner reach and update them.
+                'chmod 711 /root',
+                `chown -R ${RUNNER_USER} /root/.cargo /root/.rustup`,
               ],
             },
           },
