@@ -61,6 +61,8 @@ jobs:
       - name: Install toolchain
         shell: bash
         run: |
+          # CodeBuild's Windows image defaults rustup to the GNU host; match GitHub's MSVC default.
+          if [ "$RUNNER_OS" = Windows ]; then rustup set default-host x86_64-pc-windows-msvc; fi
           rustup toolchain install  # from rust-toolchain.toml
 
       - name: Cache cargo
