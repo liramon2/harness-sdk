@@ -58,7 +58,7 @@ jobs:
   scan-commits:
     name: Resolve SHA and validate version
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -209,7 +209,7 @@ jobs:
     name: Package crates
     needs: scan-commits
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 60
     permissions:
@@ -259,7 +259,7 @@ jobs:
     name: Inspect crates
     needs: package
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -336,7 +336,7 @@ jobs:
     name: Draft release notes (grouped by commit type)
     needs: [scan-commits, test-lint, security-audit, package, inspect]
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -403,7 +403,7 @@ jobs:
     needs: [scan-commits, draft-notes]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     environment:
       # Shared with the other releases. On forks the environment has no reviewer
@@ -426,7 +426,7 @@ jobs:
     needs: [scan-commits, draft-notes, approve-release]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: write
@@ -486,7 +486,7 @@ jobs:
     needs: [scan-commits, inspect, approve-release, create-gh-release]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 30
     environment:
@@ -547,7 +547,7 @@ jobs:
     needs: [publish-crates]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions: {}
     steps:

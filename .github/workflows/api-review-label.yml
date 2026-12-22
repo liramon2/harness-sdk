@@ -9,7 +9,7 @@ on:
 jobs:
   check-api-review-label:
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       pull-requests: read

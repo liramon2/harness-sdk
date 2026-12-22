@@ -21,7 +21,7 @@ jobs:
     # `name` comes from the matrix so the Linux leg keeps its historical check name.
     name: ${{ matrix.name }}
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ (matrix.os == 'windows' && 'image:windows-ec2-2022') || (matrix.os == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.os }}
     strategy:

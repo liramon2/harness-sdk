@@ -13,7 +13,7 @@ jobs:
     # Upstream only: the bot fork mirrors main and lacks the bot token secret.
     if: github.repository == 'strands-agents/harness-sdk'
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     concurrency:
       group: catalog-stats

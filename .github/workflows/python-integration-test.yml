@@ -44,7 +44,7 @@ jobs:
     name: Validate workflow_call ref
     if: inputs.ref != ''
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -84,7 +84,7 @@ jobs:
     permissions:
       contents: read
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
@@ -109,7 +109,7 @@ jobs:
   check-access-and-checkout:
     name: Run integration tests - Python ${{ matrix.python-version }} - ${{ matrix.scope }}
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     needs: authorization-check
     if: always() && needs.authorization-check.result == 'success'
@@ -217,7 +217,7 @@ jobs:
 
   upload-metrics:
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     needs: check-access-and-checkout
     # STRANDS_INTEG_TEST_ROLE trusts only jobs that run in an approval environment.

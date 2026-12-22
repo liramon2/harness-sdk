@@ -27,7 +27,7 @@ jobs:
     permissions:
       contents: read
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ (matrix.runner == 'windows' && 'image:windows-ec2-2022') || (matrix.runner == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.runner }}
     timeout-minutes: 20

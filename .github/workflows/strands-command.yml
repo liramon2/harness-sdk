@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: read
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
@@ -76,7 +76,7 @@ jobs:
       issues: write
       pull-requests: write
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     steps:
       - name: Parse input
@@ -102,7 +102,7 @@ jobs:
       pull-requests: read
       id-token: write # Required for OIDC
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 60
     steps:
@@ -126,7 +126,7 @@ jobs:
       issues: write
       pull-requests: write
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 30
     steps:

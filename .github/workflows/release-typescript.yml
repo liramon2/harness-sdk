@@ -40,7 +40,7 @@ jobs:
   scan-commits:
     name: Resolve SHA and validate version
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -215,7 +215,7 @@ jobs:
     name: Inspect npm tarball
     needs: package-pack
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -291,7 +291,7 @@ jobs:
       needs.package-pack.result == 'success' &&
       needs.inspect.result == 'success'
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -355,7 +355,7 @@ jobs:
     needs: [scan-commits, draft-notes]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     environment:
       # Shared with release-python.yml. Configure reviewers + main-only
@@ -379,7 +379,7 @@ jobs:
     needs: [scan-commits, draft-notes, approve-release]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: write
@@ -492,7 +492,7 @@ jobs:
     needs: [inspect, approve-release, create-gh-release]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     environment:
       name: npm
@@ -538,7 +538,7 @@ jobs:
     needs: [publish-npm]
     if: inputs.dry_run != true
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions: {}
     steps:

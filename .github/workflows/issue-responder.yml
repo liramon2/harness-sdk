@@ -11,7 +11,7 @@ permissions:
 jobs:
   respond-to-issue:
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     # Only run for repository-affiliated authors. This is intentional: the job
     # assumes an AWS role via OIDC and forwards issue text to a Bedrock AgentCore

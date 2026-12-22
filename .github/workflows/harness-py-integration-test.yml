@@ -34,7 +34,7 @@ jobs:
     name: Validate workflow_call ref
     if: inputs.ref != ''
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     permissions:
       contents: read
@@ -64,7 +64,7 @@ jobs:
     permissions:
       contents: read
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
@@ -84,7 +84,7 @@ jobs:
   integration-test:
     name: Run integration tests - Python ${{ matrix.python-version }}
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     needs: authorization-check
     if: always() && needs.authorization-check.result == 'success'

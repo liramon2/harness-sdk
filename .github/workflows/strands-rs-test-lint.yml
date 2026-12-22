@@ -30,7 +30,7 @@ jobs:
     name: ${{ matrix.os == 'windows' && 'Test and Lint (Windows)' || 'Test and Lint' }}
     if: inputs.rust-checks
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ (matrix.os == 'windows' && 'image:windows-ec2-2022') || (matrix.os == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.os }}
     strategy:
@@ -100,7 +100,7 @@ jobs:
     name: MSRV
     if: inputs.rust-checks
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 30
     permissions:
@@ -122,7 +122,7 @@ jobs:
     name: Dependency policy
     if: inputs.rust-checks
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 20
     permissions:
@@ -144,7 +144,7 @@ jobs:
   conformance:
     name: Conformance fixtures
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 20
     permissions:

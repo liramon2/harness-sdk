@@ -26,7 +26,7 @@ jobs:
           - { python-version: "3.13", os: windows }
       fail-fast: false
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ (matrix.os == 'windows' && 'image:windows-ec2-2022') || (matrix.os == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.os }}
     # Suite runs in ~3 min; 25 min caps a hung step instead of the 6-hour default.
@@ -68,7 +68,7 @@ jobs:
   lint:
     name: Lint
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     timeout-minutes: 20
     permissions:

@@ -48,7 +48,7 @@ jobs:
       startsWith(github.event.release.tag_name, 'harness-cli/v') ||
       startsWith(github.event.release.tag_name, 'v'))
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     # One queue per calling workflow (github.workflow is the caller's name in a
     # called workflow), so a scheduled sync can't replace the docs deploy's.
@@ -159,7 +159,7 @@ jobs:
     # Skipped when generate-data wrote nothing, the common case on the schedule.
     if: ${{ !cancelled() && needs.generate-data.outputs.count != '' && needs.generate-data.outputs.count != '0' }}
     runs-on:
-      - codebuild-fork-test-2-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
     concurrency:
       group: changelog-data-push-${{ github.workflow }}
