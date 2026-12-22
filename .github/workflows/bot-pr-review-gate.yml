@@ -24,6 +24,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     steps:
       - name: Enforce maintainer reviews for bot/agent PRs
         uses: actions/github-script@v9

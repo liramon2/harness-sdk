@@ -16,6 +16,7 @@ jobs:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ (matrix.os == 'windows' && 'image:windows-ec2-2022') || (matrix.os == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.os }}
+      - ${{ matrix.os == 'ubuntu' && 'buildspec-override:true' || 'no-buildspec' }}
     # The Windows legs take about 9 min and the slowest passing run took 17; 30 min replaces the 6-hour default.
     timeout-minutes: 30
     strategy:
@@ -25,6 +26,9 @@ jobs:
         os: [ubuntu, windows, macos]
 
     steps:
+      - name: Enable long paths
+        if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
       - name: Checkout code
         uses: actions/checkout@v7
         with:

@@ -56,6 +56,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     outputs:
@@ -219,6 +220,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     steps:
@@ -310,6 +312,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     steps:
@@ -378,6 +381,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     environment:
       # Shared with the SDK releases. Configure reviewers + main-only deployment
       # branches in repo settings. On forks the environment has no reviewer
@@ -402,6 +406,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: write
       # Lets this job dispatch the changelog-sync workflow below.
@@ -464,6 +469,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     environment:
       name: pypi
       url: https://pypi.org/p/strands-harness
@@ -488,6 +494,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions: {}
     steps:
       - name: Poll PyPI for the new version

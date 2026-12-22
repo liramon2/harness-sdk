@@ -46,6 +46,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     # Reject ref shapes that could check out untrusted code:
@@ -86,6 +87,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     outputs:
       approval-env: ${{ steps.auth.outputs.approval-env }}
     steps:
@@ -111,6 +113,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     needs: authorization-check
     if: always() && needs.authorization-check.result == 'success'
     strategy:
@@ -219,6 +222,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     needs: check-access-and-checkout
     # STRANDS_INTEG_TEST_ROLE trusts only jobs that run in an approval environment.
     environment:

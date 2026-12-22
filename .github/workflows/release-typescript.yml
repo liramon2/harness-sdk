@@ -42,6 +42,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     outputs:
@@ -217,6 +218,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     steps:
@@ -293,6 +295,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     steps:
@@ -357,6 +360,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     environment:
       # Shared with release-python.yml. Configure reviewers + main-only
       # deployment branches in repo settings.
@@ -381,6 +385,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: write
       # discussions: write lets the announcement step below create the
@@ -494,6 +499,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     environment:
       name: npm
       url: https://www.npmjs.com/package/@strands-agents/sdk
@@ -540,6 +546,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions: {}
     steps:
       - name: Poll npm for the new version

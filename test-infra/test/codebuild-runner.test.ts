@@ -25,6 +25,7 @@ test('creates a runner project on the given connection with no host kernel and n
       Type: 'GITHUB',
       Location: 'https://github.com/example/harness-sdk',
       Auth: { Type: 'CODECONNECTIONS', Resource: CONNECTION_ARN },
+      BuildSpec: Match.stringLikeRegexp('^version: "0.2"\\nrun-as: runner\\n'),
     },
     Environment: Match.objectLike({ Image: 'aws/codebuild/standard:8.0', HostKernel: Match.absent() }),
     Triggers: {

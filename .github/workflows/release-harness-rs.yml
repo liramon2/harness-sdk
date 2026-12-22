@@ -66,6 +66,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     outputs:
@@ -241,6 +242,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     timeout-minutes: 60
     permissions:
       contents: read
@@ -292,6 +294,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     steps:
@@ -384,6 +387,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: read
     steps:
@@ -451,6 +455,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     environment:
       # Shared with the other releases. On forks the environment has no reviewer
       # config, so this just passes -- the publish step is the one that fails there.
@@ -474,6 +479,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions:
       contents: write
       # Lets this job dispatch the changelog-sync workflow below.
@@ -534,6 +540,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     timeout-minutes: 30
     environment:
       name: crates-io
@@ -595,6 +602,7 @@ jobs:
     runs-on:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ github.job }}-${{ strategy.job-index }}-linux
+      - buildspec-override:true
     permissions: {}
     steps:
       - name: Poll crates.io for the new versions

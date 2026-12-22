@@ -3,6 +3,9 @@ import { Construct } from 'constructs';
 import * as codebuild from 'aws-cdk-lib/aws-codebuild';
 import * as iam from 'aws-cdk-lib/aws-iam';
 
+const RUNNER_USER = 'runner';
+const TOOL_CACHE = '/opt/hostedtoolcache';
+
 export interface CodeBuildRunnerStackProps extends cdk.StackProps {
   /** CodeConnections connection created outside CDK; this stack only references it. */
   readonly connectionArn: string;
@@ -63,6 +66,21 @@ export class CodeBuildRunnerStack extends cdk.Stack {
         type: 'GITHUB',
         location: props.repositoryUrl,
         auth: { type: 'CODECONNECTIONS', resource: props.connectionArn },
+        // Read only by jobs labeled buildspec-override:true; runs the Linux runner as a non-root user.
+        buildSpec: codebuild.BuildSpec.fromObjectToYaml({
+          version: '0.2',
+          'run-as': RUNNER_USER,
+          phases: {
+            install: {
+              'run-as': 'root',
+              commands: [
+                `id ${RUNNER_USER} || useradd -m ${RUNNER_USER}`,
+                `echo '${RUNNER_USER} ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/${RUNNER_USER}`,
+                `mkdir -p ${TOOL_CACHE} && chown ${RUNNER_USER} ${TOOL_CACHE}`,
+              ],
+            },
+          },
+        }).toBuildSpec(),
       },
       artifacts: { type: 'NO_ARTIFACTS' },
       // No hostKernel: CodeBuild rejects Windows label overrides on a project that sets one.
@@ -71,7 +89,7 @@ export class CodeBuildRunnerStack extends cdk.Stack {
         computeType: 'BUILD_GENERAL1_LARGE',
         image: 'aws/codebuild/standard:8.0',
         // setup-python's builds load libpython from this path, so the MCP stdio test servers can start.
-        environmentVariables: [{ name: 'AGENT_TOOLSDIRECTORY', value: '/opt/hostedtoolcache' }],
+        environmentVariables: [{ name: 'AGENT_TOOLSDIRECTORY', value: TOOL_CACHE }],
       },
       // Without the WORKFLOW_JOB_QUEUED filter the webhook starts plain builds instead of runners.
       triggers: { webhook: true, buildType: 'BUILD', filterGroups: [filterGroup] },

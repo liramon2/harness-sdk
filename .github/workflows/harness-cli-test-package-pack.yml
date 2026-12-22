@@ -30,6 +30,7 @@ jobs:
       - codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}
       - ${{ (matrix.runner == 'windows' && 'image:windows-ec2-2022') || (matrix.runner == 'macos' && 'fleet:fork-macos-fleet') || 'default-image' }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.runner }}
+      - ${{ matrix.runner == 'ubuntu' && 'buildspec-override:true' || 'no-buildspec' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -45,6 +46,9 @@ jobs:
       run:
         working-directory: strands-cli
     steps:
+      - name: Enable long paths
+        if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
       - name: Checkout pull request
         if: github.event_name == 'pull_request'
         uses: actions/checkout@v7

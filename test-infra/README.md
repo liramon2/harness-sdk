@@ -80,7 +80,8 @@ export STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL=https://github.com/<owner>/ha
 npx cdk deploy StrandsCodeBuildRunnerStack
 ```
 
-Jobs opt in with `runs-on: codebuild-<project-name>-${{ github.run_id }}-${{ github.run_attempt }}`.
+Jobs opt in with `runs-on: codebuild-<project-name>-${{ github.run_id }}-${{ github.run_attempt }}`; Linux jobs that
+also list `buildspec-override:true` run the runner as the non-root `runner` user the project's buildspec creates.
 
 ### Run tests against the deployed stack
 
