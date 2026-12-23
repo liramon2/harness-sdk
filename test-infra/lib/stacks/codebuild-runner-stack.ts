@@ -74,21 +74,20 @@ const LINUX_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
 
 // Read only by jobs labeled buildspec-override:true. AWS documents run-as as Linux-only, but CodeBuild's runner
 // bootstrap hands the runner folder to the run-as user on every non-Windows OS; Homebrew refuses to run as root.
+// cbuser is the image's build user and owns /opt/homebrew.
+const MACOS_USER = 'cbuser';
 const MACOS_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
   version: '0.2',
-  'run-as': RUNNER_USER,
-  env: { variables: { HOME: `/Users/${RUNNER_USER}` } },
+  'run-as': MACOS_USER,
+  env: { variables: { HOME: `/Users/${MACOS_USER}` } },
   phases: {
     install: {
       'run-as': 'root',
       commands: [
-        // The image has no runner user; the build phase looks it up again when it switches to it.
-        `id ${RUNNER_USER} || sysadminctl -addUser ${RUNNER_USER} -home /Users/${RUNNER_USER} -shell /bin/zsh -password "$(uuidgen)"`,
-        // Probe: list the image's users and the Homebrew owner.
-        `dscl . list /Users | grep -v '^_'`,
-        'stat -f %Su /opt/homebrew',
-        // Fleet instances are reused, so earlier root builds may have left root-owned tools behind.
-        `mkdir -p /Users/${RUNNER_USER}/hostedtoolcache && chown -R ${RUNNER_USER} /Users/${RUNNER_USER}/hostedtoolcache`,
+        // Passwordless sudo, as on GitHub's image; setup-python installs macOS Python from a .pkg with sudo.
+        `echo '${MACOS_USER} ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/${MACOS_USER} && chmod 440 /etc/sudoers.d/${MACOS_USER}`,
+        // The image's tool cache lives under /Users/runner; earlier root builds may have left root-owned tools there.
+        `mkdir -p /Users/runner/hostedtoolcache && chown -R ${MACOS_USER} /Users/runner/hostedtoolcache`,
       ],
     },
   },
