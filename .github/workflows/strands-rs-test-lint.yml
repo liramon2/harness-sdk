@@ -47,8 +47,8 @@ jobs:
         run: |
           git config --system core.longpaths true
           New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
-          # Git Bash backs `shell: bash` steps; the image only puts Git\cmd on PATH.
-          Add-Content -Path $env:GITHUB_PATH -Value "$env:ProgramFiles\Git\bin"
+          # Git's bash and Unix tools (grep, sed, find...), which GitHub's Windows image already has on PATH.
+          'bin', 'usr\bin' | ForEach-Object { Add-Content $env:GITHUB_PATH "$env:ProgramFiles\Git\$_" }
       - name: Checkout code
         uses: actions/checkout@v7
         with:

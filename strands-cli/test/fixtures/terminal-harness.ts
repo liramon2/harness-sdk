@@ -48,6 +48,7 @@ export interface TuiResult {
   screens: string[]
   resizeScreens: Array<{ columns: number; rows: number; text: string }>
   exportSaved: boolean
+  editorInput?: string | null
 }
 
 export async function runTuiScenario(scenario: TuiScenario): Promise<TuiResult> {
@@ -100,6 +101,7 @@ export async function runTuiCommand(options: {
     screens: result.screens,
     resizeScreens: result.resizeScreens,
     exportSaved: result.exportSaved,
+    editorInput: result.editorInput,
   }
 }
 
