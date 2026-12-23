@@ -25,14 +25,6 @@ jobs:
         os: [ubuntu, windows, macos]
 
     steps:
-      - name: Prepare Windows runner
-        if: runner.os == 'Windows'
-        working-directory: ${{ github.workspace }}
-        run: |
-          # Is real-time scanning on? It may explain slow file deletes on CodeBuild's Windows image.
-          Get-MpPreference -ErrorAction SilentlyContinue | Select-Object DisableRealtimeMonitoring | Format-List
-          # Git's bash and Unix tools (grep, sed, find...), which GitHub's Windows image already has on PATH.
-          'bin', 'usr\bin' | ForEach-Object { Add-Content $env:GITHUB_PATH "$env:ProgramFiles\Git\$_" }
       - name: Checkout code
         uses: actions/checkout@v7
         with:

@@ -57,7 +57,7 @@ test('creates a runner project on the given connection with no host kernel and n
   });
 });
 
-test('runs a macOS project on its own one-instance fleet as the image runner user', () => {
+test('runs a macOS project on its own one-instance fleet as a runner user it creates', () => {
   const macos = synth(undefined, true);
   macos.hasResourceProperties('AWS::CodeBuild::Fleet', { Name: 'runner-fleet-2', EnvironmentType: 'MAC_ARM', BaseCapacity: 1 });
   macos.hasResourceProperties('AWS::CodeBuild::Project', {

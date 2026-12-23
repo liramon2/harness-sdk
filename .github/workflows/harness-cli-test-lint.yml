@@ -39,14 +39,6 @@ jobs:
       run:
         working-directory: strands-cli
     steps:
-      - name: Prepare Windows runner
-        if: runner.os == 'Windows'
-        working-directory: ${{ github.workspace }}
-        run: |
-          # Is real-time scanning on? It may explain slow file deletes on CodeBuild's Windows image.
-          Get-MpPreference -ErrorAction SilentlyContinue | Select-Object DisableRealtimeMonitoring | Format-List
-          # Git's bash and Unix tools (grep, sed, find...), which GitHub's Windows image already has on PATH.
-          'bin', 'usr\bin' | ForEach-Object { Add-Content $env:GITHUB_PATH "$env:ProgramFiles\Git\$_" }
       - name: Checkout pull request
         if: github.event_name == 'pull_request'
         uses: actions/checkout@v7

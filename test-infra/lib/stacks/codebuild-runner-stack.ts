@@ -33,6 +33,8 @@ const WINDOWS_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
         // CodeBuild's working directory pushes deep repo and site-packages paths past Windows' 260-character limit.
         'git config --system core.longpaths true',
         'New-ItemProperty -Path HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force',
+        // Git's Unix tools (grep, sed...), on PATH in GitHub's image; CodeBuild carries $env changes into the runner.
+        '$env:Path = "$env:ProgramFiles\\Git\\bin;$env:ProgramFiles\\Git\\usr\\bin;$env:Path"',
       ],
     },
   },
@@ -80,8 +82,11 @@ const MACOS_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
     install: {
       'run-as': 'root',
       commands: [
-        // The image ships this user; fail early if it doesn't.
-        `id ${RUNNER_USER}`,
+        // The image has no runner user; the build phase looks it up again when it switches to it.
+        `id ${RUNNER_USER} || sysadminctl -addUser ${RUNNER_USER} -home /Users/${RUNNER_USER} -shell /bin/zsh -password "$(uuidgen)"`,
+        // Probe: list the image's users and the Homebrew owner.
+        `dscl . list /Users | grep -v '^_'`,
+        'stat -f %Su /opt/homebrew',
         // Fleet instances are reused, so earlier root builds may have left root-owned tools behind.
         `mkdir -p /Users/${RUNNER_USER}/hostedtoolcache && chown -R ${RUNNER_USER} /Users/${RUNNER_USER}/hostedtoolcache`,
       ],
