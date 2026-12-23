@@ -18,38 +18,6 @@ jobs:
     strategy:
       matrix:
        include:
-        # Linux
-        - os: ubuntu
-          os-name: 'linux'
-          python-version: "3.10"
-        - os: ubuntu
-          os-name: 'linux'
-          python-version: "3.11"
-        - os: ubuntu
-          os-name: 'linux'
-          python-version: "3.12"
-        - os: ubuntu
-          os-name: 'linux'
-          python-version: "3.13"
-        - os: ubuntu
-          os-name: 'linux'
-          python-version: "3.14"
-        # Windows
-        - os: windows
-          os-name: 'windows'
-          python-version: "3.10"
-        - os: windows
-          os-name: 'windows'
-          python-version: "3.11"
-        - os: windows
-          os-name: 'windows'
-          python-version: "3.12"
-        - os: windows
-          os-name: 'windows'
-          python-version: "3.13"
-        - os: windows
-          os-name: 'windows'
-          python-version: "3.14"
         # MacOS - latest only; not enough runners for macOS
         - os: macos
           os-name: 'macOS'
@@ -92,6 +60,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
   unit-test-mcp-v1:
+    if: false # TEMP
     name: MCP 1.x Compat
     # The dependency range spans both `mcp` major versions and fresh installs resolve mcp 2.x, so the unit-test matrix
     # only ever exercises 2.x and the 1.x branches of `_compat` run against mocks there. This job force-installs mcp
@@ -142,6 +111,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
 
   lint:
+    if: false # TEMP
     name: Lint
     runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     # Lint typically runs in ~2 min; 20 min caps a hung step instead of

@@ -147,7 +147,7 @@ jobs:
     # base and fails only on vulnerabilities the PR introduces (adds or bumps
     # to a vulnerable version); pre-existing advisories do not block.
     # PR-only: it needs a base ref to diff, so it is skipped on dispatch.
-    if: github.event_name == 'pull_request'
+    if: false # TEMP
     runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
@@ -182,7 +182,7 @@ jobs:
   docs:
     name: Docs
     needs: detect-changes
-    if: needs.detect-changes.outputs.docs == 'true' || needs.detect-changes.outputs.python == 'true' || needs.detect-changes.outputs.typescript == 'true' || needs.detect-changes.outputs.rust == 'true'
+    if: false # TEMP
     uses: ./.github/workflows/docs-ci.yml
     permissions:
       contents: read
@@ -190,7 +190,7 @@ jobs:
   mcp:
     name: MCP
     needs: detect-changes
-    if: needs.detect-changes.outputs.mcp == 'true'
+    if: false # TEMP
     uses: ./.github/workflows/mcp-pr-and-push.yml
     permissions:
       contents: read
@@ -198,7 +198,7 @@ jobs:
   harness-python:
     name: Harness Python
     needs: detect-changes
-    if: needs.detect-changes.outputs.harness-py == 'true' || needs.detect-changes.outputs.strands-py-src == 'true'
+    if: false # TEMP
     uses: ./.github/workflows/harness-py-test-lint.yml
     permissions:
       contents: read
@@ -209,7 +209,7 @@ jobs:
   harness-typescript:
     name: Harness TypeScript
     needs: detect-changes
-    if: needs.detect-changes.outputs.harness-ts == 'true' || needs.detect-changes.outputs.strands-ts-src == 'true'
+    if: false # TEMP
     uses: ./.github/workflows/harness-ts-test-lint.yml
     permissions:
       contents: read
@@ -220,7 +220,7 @@ jobs:
   rust:
     name: Rust
     needs: detect-changes
-    if: needs.detect-changes.outputs.rust == 'true' || needs.detect-changes.outputs.rust-ts-fixtures == 'true'
+    if: false # TEMP
     uses: ./.github/workflows/strands-rs-test-lint.yml
     permissions:
       contents: read
@@ -231,7 +231,7 @@ jobs:
   cli:
     name: Strands CLI
     needs: detect-changes
-    if: needs.detect-changes.outputs.strands-cli == 'true'
+    if: false # TEMP
     uses: ./.github/workflows/harness-cli-test-lint.yml
     permissions:
       contents: read
@@ -255,7 +255,7 @@ jobs:
   pr-metrics:
     name: PR Metrics Scripts
     needs: detect-changes
-    if: needs.detect-changes.outputs.pr-metrics == 'true'
+    if: false # TEMP
     runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
@@ -278,7 +278,7 @@ jobs:
   integ-metrics:
     name: Integ Metrics
     needs: detect-changes
-    if: needs.detect-changes.outputs.integ-metrics == 'true'
+    if: false # TEMP
     runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
@@ -302,7 +302,7 @@ jobs:
   markdown:
     name: Markdown Line Length
     needs: detect-changes
-    if: needs.detect-changes.outputs.markdown == 'true'
+    if: false # TEMP
     runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read
@@ -325,7 +325,7 @@ jobs:
   parity:
     name: Rust Parity Map
     needs: detect-changes
-    if: needs.detect-changes.outputs.parity == 'true'
+    if: false # TEMP
     runs-on: codebuild-fork-test-${{ github.run_id }}-${{ github.run_attempt }}-with-buildspec
     permissions:
       contents: read

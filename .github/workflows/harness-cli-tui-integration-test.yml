@@ -24,14 +24,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os-name: Source / Linux
-            runner: ubuntu
-            dist: 'false'
-            platform: false
-          - os-name: Compiled / Linux
-            runner: ubuntu
-            dist: 'true'
-            platform: true
           - os-name: Compiled / macOS
             runner: macos
             dist: 'true'

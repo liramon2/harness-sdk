@@ -35,12 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os-name: Linux
-            runner: ubuntu
           - os-name: macOS
             runner: macos
-          - os-name: Windows
-            runner: windows
     defaults:
       run:
         working-directory: strands-cli

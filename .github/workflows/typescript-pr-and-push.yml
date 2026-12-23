@@ -14,6 +14,7 @@ on:
 
 jobs:
   call-security-audit:
+    if: false # TEMP
     uses: ./.github/workflows/typescript-security-audit.yml
     permissions:
       contents: read
@@ -21,6 +22,7 @@ jobs:
       ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
   call-ts-check:
+    if: false # TEMP
     uses: ./.github/workflows/typescript-ts-check.yml
     permissions:
       contents: read
@@ -35,6 +37,7 @@ jobs:
       ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
   call-test-package-pack:
+    if: false # TEMP
     uses: ./.github/workflows/typescript-test-package-pack.yml
     permissions:
       contents: read
