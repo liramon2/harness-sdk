@@ -19,9 +19,24 @@ export interface CodeBuildRunnerStackProps extends cdk.StackProps {
   /** GitHub user IDs allowed to start jobs; when empty, any actor GitHub queues a job for can. */
   readonly allowedActorIds?: string[];
 
-  /** Run every job on a one-instance reserved macOS fleet; otherwise Linux by default, Windows by label override. */
+  /** Run every job on a one-instance reserved macOS fleet; otherwise create a Linux project and a `-windows` one. */
   readonly macos?: boolean;
 }
+
+// Read only by jobs labeled buildspec-override:true. Machine-wide settings made here persist into the runner.
+const WINDOWS_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
+  version: '0.2',
+  env: { shell: 'powershell.exe' },
+  phases: {
+    install: {
+      commands: [
+        // CodeBuild's working directory pushes deep repo and site-packages paths past Windows' 260-character limit.
+        'git config --system core.longpaths true',
+        'New-ItemProperty -Path HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force',
+      ],
+    },
+  },
+}).toBuildSpec();
 
 // Read only by jobs labeled buildspec-override:true; runs the Linux runner as a non-root user.
 const LINUX_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
@@ -50,6 +65,25 @@ const LINUX_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
         // The image installs rustup and other toolchains under /root; let the runner reach and update them.
         'chmod 711 /root',
         `chown -R ${RUNNER_USER} /root/.cargo`,
+      ],
+    },
+  },
+}).toBuildSpec();
+
+// Read only by jobs labeled buildspec-override:true. AWS documents run-as as Linux-only, but CodeBuild's runner
+// bootstrap hands the runner folder to the run-as user on every non-Windows OS; Homebrew refuses to run as root.
+const MACOS_BUILDSPEC = codebuild.BuildSpec.fromObjectToYaml({
+  version: '0.2',
+  'run-as': RUNNER_USER,
+  env: { variables: { HOME: `/Users/${RUNNER_USER}` } },
+  phases: {
+    install: {
+      'run-as': 'root',
+      commands: [
+        // The image ships this user; fail early if it doesn't.
+        `id ${RUNNER_USER}`,
+        // Fleet instances are reused, so earlier root builds may have left root-owned tools behind.
+        `mkdir -p /Users/${RUNNER_USER}/hostedtoolcache && chown -R ${RUNNER_USER} /Users/${RUNNER_USER}/hostedtoolcache`,
       ],
     },
   },
@@ -94,11 +128,12 @@ export class CodeBuildRunnerStack extends cdk.Stack {
       filterGroup.push({ type: 'ACTOR_ACCOUNT_ID', pattern: `^(${props.allowedActorIds.join('|')})$` });
     }
 
-    let environment: codebuild.CfnProject.EnvironmentProperty;
+    let projects: { id: string; name: string; environment: codebuild.CfnProject.EnvironmentProperty; buildSpec: string }[];
     if (props.macos) {
       // On-demand CodeBuild has no macOS, so the project runs on this reserved fleet. Bills while it exists.
       const fleet = new codebuild.CfnFleet(this, 'MacosFleet', {
-        name: `${props.projectName}-fleet`,
+        // -2: the previous fleet is still pending deletion (24-hour Mac minimum).
+        name: `${props.projectName}-fleet-2`,
         environmentType: 'MAC_ARM',
         computeType: 'BUILD_GENERAL1_MEDIUM',
         imageId: 'aws/codebuild/macos-arm-base:26',
@@ -106,35 +141,61 @@ export class CodeBuildRunnerStack extends cdk.Stack {
         overflowBehavior: 'QUEUE',
       });
       fleet.applyRemovalPolicy(cdk.RemovalPolicy.DESTROY);
-      environment = {
-        type: 'MAC_ARM',
-        computeType: 'BUILD_GENERAL1_MEDIUM',
-        image: 'aws/codebuild/macos-arm-base:26',
-        fleet: { fleetArn: fleet.attrArn },
-      };
+      projects = [
+        {
+          id: 'MacosProject',
+          name: props.projectName,
+          environment: {
+            type: 'MAC_ARM',
+            computeType: 'BUILD_GENERAL1_MEDIUM',
+            image: 'aws/codebuild/macos-arm-base:26',
+            fleet: { fleetArn: fleet.attrArn },
+          },
+          buildSpec: MACOS_BUILDSPEC,
+        },
+      ];
     } else {
-      // No hostKernel: CodeBuild rejects Windows label overrides on a project that sets one.
-      environment = { type: 'LINUX_CONTAINER', computeType: 'BUILD_GENERAL1_LARGE', image: 'aws/codebuild/standard:8.0' };
+      projects = [
+        {
+          id: 'LinuxProject',
+          name: props.projectName,
+          // No hostKernel: CodeBuild rejects Windows label overrides on a project that sets one.
+          environment: { type: 'LINUX_CONTAINER', computeType: 'BUILD_GENERAL1_LARGE', image: 'aws/codebuild/standard:8.0' },
+          buildSpec: LINUX_BUILDSPEC,
+        },
+        {
+          // Windows shares the Linux project's region, role and webhook filters.
+          id: 'WindowsProject',
+          name: `${props.projectName}-windows`,
+          environment: {
+            type: 'WINDOWS_EC2',
+            computeType: 'BUILD_GENERAL1_LARGE',
+            image: 'aws/codebuild/ami/windows-base:2022',
+          },
+          buildSpec: WINDOWS_BUILDSPEC,
+        },
+      ];
     }
 
-    const project = new codebuild.CfnProject(this, 'Project', {
-      name: props.projectName,
-      serviceRole: role.roleArn,
-      source: {
-        type: 'GITHUB',
-        location: props.repositoryUrl,
-        auth: { type: 'CODECONNECTIONS', resource: props.connectionArn },
-        ...(props.macos ? {} : { buildSpec: LINUX_BUILDSPEC }),
-      },
-      artifacts: { type: 'NO_ARTIFACTS' },
-      environment,
-      // Without the WORKFLOW_JOB_QUEUED filter the webhook starts plain builds instead of runners.
-      triggers: { webhook: true, buildType: 'BUILD', filterGroups: [filterGroup] },
-    });
-    project.applyRemovalPolicy(cdk.RemovalPolicy.DESTROY);
-
-    new cdk.CfnOutput(this, 'RunsOnLabel', {
-      value: `codebuild-${props.projectName}-\${{ github.run_id }}-\${{ github.run_attempt }}`,
-    });
+    for (const { id, name, environment, buildSpec } of projects) {
+      const project = new codebuild.CfnProject(this, id, {
+        name,
+        serviceRole: role.roleArn,
+        source: {
+          type: 'GITHUB',
+          location: props.repositoryUrl,
+          auth: { type: 'CODECONNECTIONS', resource: props.connectionArn },
+          buildSpec,
+        },
+        artifacts: { type: 'NO_ARTIFACTS' },
+        environment,
+        // Without the WORKFLOW_JOB_QUEUED filter the webhook starts plain builds instead of runners.
+        triggers: { webhook: true, buildType: 'BUILD', filterGroups: [filterGroup] },
+      });
+      project.applyRemovalPolicy(cdk.RemovalPolicy.DESTROY);
+      new cdk.CfnOutput(this, `${id}RunsOnLabel`, {
+        value: `codebuild-${name}-\${{ github.run_id }}-\${{ github.run_attempt }}`,
+      });
+    }
   }
 }

@@ -57,14 +57,25 @@ test('creates a runner project on the given connection with no host kernel and n
   });
 });
 
-test('runs a macOS project on its own one-instance fleet, without the Linux buildspec', () => {
+test('runs a macOS project on its own one-instance fleet as the image runner user', () => {
   const macos = synth(undefined, true);
-  macos.hasResourceProperties('AWS::CodeBuild::Fleet', { Name: 'runner-fleet', EnvironmentType: 'MAC_ARM', BaseCapacity: 1 });
+  macos.hasResourceProperties('AWS::CodeBuild::Fleet', { Name: 'runner-fleet-2', EnvironmentType: 'MAC_ARM', BaseCapacity: 1 });
   macos.hasResourceProperties('AWS::CodeBuild::Project', {
-    Source: Match.objectLike({ BuildSpec: Match.absent() }),
+    Source: Match.objectLike({ BuildSpec: Match.stringLikeRegexp('run-as: runner\\n[\\s\\S]*HOME: /Users/runner') }),
     Environment: Match.objectLike({ Type: 'MAC_ARM', Fleet: { FleetArn: Match.anyValue() } }),
   });
   synth().resourceCountIs('AWS::CodeBuild::Fleet', 0);
+});
+
+test('adds a Windows EC2 project with the long-path buildspec next to the Linux one', () => {
+  const template = synth();
+  template.resourceCountIs('AWS::CodeBuild::Project', 2);
+  template.resourceCountIs('AWS::IAM::Role', 1);
+  template.hasResourceProperties('AWS::CodeBuild::Project', {
+    Name: 'runner-windows',
+    Source: Match.objectLike({ BuildSpec: Match.stringLikeRegexp('core.longpaths true[\\s\\S]*LongPathsEnabled') }),
+    Environment: Match.objectLike({ Type: 'WINDOWS_EC2', Image: 'aws/codebuild/ami/windows-base:2022' }),
+  });
 });
 
 test('omits the actor filter when no actors are given', () => {

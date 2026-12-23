@@ -21,10 +21,9 @@ jobs:
     # `name` comes from the matrix so the Linux leg keeps its historical check name.
     name: ${{ matrix.name }}
     runs-on:
-      - ${{ format(matrix.os == 'macos' && 'codebuild-fork-test-macos-{0}-{1}' || 'codebuild-fork-test-{0}-{1}', github.run_id, github.run_attempt) }}
-      - ${{ (matrix.os == 'windows' && 'image:windows-ec2-2022') || 'default-image' }}
+      - ${{ format(matrix.os == 'ubuntu' && 'codebuild-fork-test-{0}-{1}' || 'codebuild-fork-test-{2}-{0}-{1}', github.run_id, github.run_attempt, matrix.os) }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.os }}
-      - ${{ matrix.os == 'ubuntu' && 'buildspec-override:true' || 'no-buildspec' }}
+      - buildspec-override:true
     strategy:
       fail-fast: false
       matrix:
@@ -44,8 +43,8 @@ jobs:
         if: runner.os == 'Windows'
         working-directory: ${{ github.workspace }}
         run: |
-          git config --system core.longpaths true
-          New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
+          # Is real-time scanning on? It may explain slow file deletes on CodeBuild's Windows image.
+          Get-MpPreference -ErrorAction SilentlyContinue | Select-Object DisableRealtimeMonitoring | Format-List
           # Git's bash and Unix tools (grep, sed, find...), which GitHub's Windows image already has on PATH.
           'bin', 'usr\bin' | ForEach-Object { Add-Content $env:GITHUB_PATH "$env:ProgramFiles\Git\$_" }
       - name: Checkout pull request

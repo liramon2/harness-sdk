@@ -64,7 +64,7 @@ if (connectionArn) {
     ...runner,
   });
   // MacOS project and fleet live in ap-southeast-2 because there is no MacOS fleet capacity in the US regions.
-  new CodeBuildRunnerStack(app, 'StrandsCodeBuildMacosRunnerStack', {
+  new CodeBuildRunnerStack(app, 'StrandsCodeBuildMacosRunnerStack2', {
     env: { account, region: 'ap-southeast-2' },
     projectName: `${projectName}-macos`,
     macos: true,

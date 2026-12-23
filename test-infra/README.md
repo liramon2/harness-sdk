@@ -78,11 +78,14 @@ runner project to ap-southeast-2; both can use a connection from another region:
 ```sh
 export STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN=arn:aws:codeconnections:<region>:<account>:connection/<id>
 export STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL=https://github.com/<owner>/harness-sdk
-npx cdk deploy StrandsCodeBuildRunnerStack StrandsCodeBuildMacosRunnerStack
+npx cdk deploy StrandsCodeBuildRunnerStack StrandsCodeBuildMacosRunnerStack2
 ```
 
-`StrandsCodeBuildMacosRunnerStack` is a `<project-name>-macos` project on a one-instance reserved macOS fleet, which
+`StrandsCodeBuildMacosRunnerStack2` is a `<project-name>-macos` project on a one-instance reserved macOS fleet, which
 bills while it exists. macOS jobs use that project's label.
+
+`StrandsCodeBuildRunnerStack` holds two projects: `<project-name>` (Linux) and `<project-name>-windows` (Windows EC2,
+whose buildspec turns on long paths). Windows jobs use the latter's label.
 
 Jobs opt in with `runs-on: codebuild-<project-name>-${{ github.run_id }}-${{ github.run_attempt }}`; Linux jobs that
 also list `buildspec-override:true` run the runner as the non-root `runner` user the project's buildspec creates.

@@ -14,10 +14,9 @@ jobs:
   tui-integration:
     name: ${{ matrix.os-name }}
     runs-on:
-      - ${{ format(matrix.runner == 'macos' && 'codebuild-fork-test-macos-{0}-{1}' || 'codebuild-fork-test-{0}-{1}', github.run_id, github.run_attempt) }}
-      - ${{ (matrix.runner == 'windows' && 'image:windows-ec2-2022') || 'default-image' }}
+      - ${{ format(matrix.runner == 'ubuntu' && 'codebuild-fork-test-{0}-{1}' || 'codebuild-fork-test-{2}-{0}-{1}', github.run_id, github.run_attempt, matrix.runner) }}
       - ${{ github.job }}-${{ strategy.job-index }}-${{ matrix.runner }}
-      - ${{ matrix.runner == 'ubuntu' && 'buildspec-override:true' || 'no-buildspec' }}
+      - buildspec-override:true
     timeout-minutes: 20
     permissions:
       contents: read
@@ -49,8 +48,8 @@ jobs:
         if: runner.os == 'Windows'
         working-directory: ${{ github.workspace }}
         run: |
-          git config --system core.longpaths true
-          New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
+          # Is real-time scanning on? It may explain slow file deletes on CodeBuild's Windows image.
+          Get-MpPreference -ErrorAction SilentlyContinue | Select-Object DisableRealtimeMonitoring | Format-List
           # Git's bash and Unix tools (grep, sed, find...), which GitHub's Windows image already has on PATH.
           'bin', 'usr\bin' | ForEach-Object { Add-Content $env:GITHUB_PATH "$env:ProgramFiles\Git\$_" }
       - name: Checkout pull request
