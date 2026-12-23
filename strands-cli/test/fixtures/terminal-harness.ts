@@ -101,7 +101,7 @@ export async function runTuiCommand(options: {
     screens: result.screens,
     resizeScreens: result.resizeScreens,
     exportSaved: result.exportSaved,
-    editorInput: result.editorInput,
+    editorInput: result.editorInput ?? null,
   }
 }
 

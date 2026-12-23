@@ -4,13 +4,14 @@ import { CodeBuildRunnerStack } from '../lib/stacks/codebuild-runner-stack';
 
 const CONNECTION_ARN = 'arn:aws:codeconnections:us-east-2:123456789012:connection/abc';
 
-function synth(allowedActorIds?: string[]): Template {
+function synth(allowedActorIds?: string[], macos?: boolean): Template {
   const stack = new CodeBuildRunnerStack(new cdk.App(), 'Runner', {
     env: { account: '123456789012', region: 'us-east-2' },
     connectionArn: CONNECTION_ARN,
     repositoryUrl: 'https://github.com/example/harness-sdk',
     projectName: 'runner',
     allowedActorIds,
+    macos,
   });
   return Template.fromStack(stack);
 }
@@ -54,6 +55,16 @@ test('creates a runner project on the given connection with no host kernel and n
       },
     ],
   });
+});
+
+test('runs a macOS project on its own one-instance fleet, without the Linux buildspec', () => {
+  const macos = synth(undefined, true);
+  macos.hasResourceProperties('AWS::CodeBuild::Fleet', { Name: 'runner-fleet', EnvironmentType: 'MAC_ARM', BaseCapacity: 1 });
+  macos.hasResourceProperties('AWS::CodeBuild::Project', {
+    Source: Match.objectLike({ BuildSpec: Match.absent() }),
+    Environment: Match.objectLike({ Type: 'MAC_ARM', Fleet: { FleetArn: Match.anyValue() } }),
+  });
+  synth().resourceCountIs('AWS::CodeBuild::Fleet', 0);
 });
 
 test('omits the actor filter when no actors are given', () => {

@@ -51,12 +51,23 @@ if (connectionArn) {
   if (!repositoryUrl) {
     throw new Error('STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL is required with STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN.');
   }
-  new CodeBuildRunnerStack(app, 'StrandsCodeBuildRunnerStack', {
-    // The project must live in the connection's region.
-    env: { account, region: cdk.Arn.split(connectionArn, cdk.ArnFormat.SLASH_RESOURCE_NAME).region },
+  const runner = {
     connectionArn,
     repositoryUrl,
-    projectName: process.env.STRANDS_TEST_INFRA_CODEBUILD_PROJECT_NAME ?? 'harness-sdk-runner',
     allowedActorIds: process.env.STRANDS_TEST_INFRA_CODEBUILD_ALLOWED_ACTOR_IDS?.split(',').filter(Boolean),
+  };
+  const projectName = process.env.STRANDS_TEST_INFRA_CODEBUILD_PROJECT_NAME ?? 'harness-sdk-runner';
+  // Linux and Windows project live in the US for lower latency.
+  new CodeBuildRunnerStack(app, 'StrandsCodeBuildRunnerStack', {
+    env: { account, region: 'us-east-2' },
+    projectName,
+    ...runner,
+  });
+  // MacOS project and fleet live in ap-southeast-2 because there is no MacOS fleet capacity in the US regions.
+  new CodeBuildRunnerStack(app, 'StrandsCodeBuildMacosRunnerStack', {
+    env: { account, region: 'ap-southeast-2' },
+    projectName: `${projectName}-macos`,
+    macos: true,
+    ...runner,
   });
 }

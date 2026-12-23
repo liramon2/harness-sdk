@@ -72,13 +72,17 @@ npx cdk deploy
 ### Deploy the CodeBuild GitHub Actions runner
 
 The runner stack references a CodeConnections connection that an org or repo owner created outside CDK; it never
-creates one. It deploys into the connection's region and only when the connection ARN is set:
+creates one. When the connection ARN is set, it deploys a Linux/Windows runner project to us-east-2 and a macOS
+runner project to ap-southeast-2; both can use a connection from another region:
 
 ```sh
 export STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN=arn:aws:codeconnections:<region>:<account>:connection/<id>
 export STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL=https://github.com/<owner>/harness-sdk
-npx cdk deploy StrandsCodeBuildRunnerStack
+npx cdk deploy StrandsCodeBuildRunnerStack StrandsCodeBuildMacosRunnerStack
 ```
+
+`StrandsCodeBuildMacosRunnerStack` is a `<project-name>-macos` project on a one-instance reserved macOS fleet, which
+bills while it exists. macOS jobs use that project's label.
 
 Jobs opt in with `runs-on: codebuild-<project-name>-${{ github.run_id }}-${{ github.run_attempt }}`; Linux jobs that
 also list `buildspec-override:true` run the runner as the non-root `runner` user the project's buildspec creates.
@@ -118,7 +122,7 @@ All resources use `DESTROY` removal policies — `cdk destroy` cleans up everyth
 | `STRANDS_TEST_INFRA_INTERNAL`           | Env var (`=true`)                   | Attach internal legacy policy + GitHub OIDC trust | `false`                   |
 | `STRANDS_TEST_INFRA_DEPLOYMENT_ACCOUNT` | Env var                             | Target AWS account                                | Inferred from CLI profile |
 | `STRANDS_TEST_INFRA_DEPLOYMENT_REGION`  | Env var                             | Target AWS region                                 | Inferred from CLI profile |
-| `STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN` | Env var                       | Existing CodeConnections connection; adds `StrandsCodeBuildRunnerStack` in its region | Unset (no runner stack) |
+| `STRANDS_TEST_INFRA_CODEBUILD_CONNECTION_ARN` | Env var                       | Existing CodeConnections connection; adds both runner stacks | Unset (no runner stack) |
 | `STRANDS_TEST_INFRA_CODEBUILD_REPOSITORY_URL` | Env var                       | GitHub repo the runner serves (required with the ARN) | —                     |
 | `STRANDS_TEST_INFRA_CODEBUILD_PROJECT_NAME`   | Env var                       | Runner project name used in `runs-on` labels      | `harness-sdk-runner`      |
 | `STRANDS_TEST_INFRA_CODEBUILD_ALLOWED_ACTOR_IDS` | Env var (`=id1,id2`)       | GitHub user IDs allowed to start runner jobs      | Any actor                 |

@@ -349,7 +349,11 @@ async function main() {
         if (Date.now() > deadline) throw new Error('Editor did not report its input')
       }
       await waitForStableScreen(['E open'])
-      if (screen.terminal.buffer.active.type !== 'alternate') throw new Error('CLI alternate screen was not restored')
+      // Older ConPTY keeps alternate-screen switches to itself, so the emulator here never leaves the normal buffer.
+      const alternateScreenPassedThrough = !windows || transcript.includes('\u001b[?1049')
+      if (alternateScreenPassedThrough && screen.terminal.buffer.active.type !== 'alternate') {
+        throw new Error('CLI alternate screen was not restored')
+      }
       if (screen.terminal.modes.mouseTrackingMode !== 'any') throw new Error('CLI mouse reporting was not restored')
       const start = transcript.length
       terminal.write('\u001b')
