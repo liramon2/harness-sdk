@@ -2,22 +2,12 @@ name: "Release: All"
 
 # Dispatches the per-package release workflows from one form. Each release
 # still runs its own scan, gates and approval; this only starts them.
-# Dispatches don't wait on each other, so release `rust` before `harness_rs`
-# when the harness needs the new SDK.
+# Dispatches don't wait on each other, so a real run can't pick both `rust`
+# and `harness_rs`.
 
 on:
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: 'Passed to every dispatched release. Skips approval + tag + publish.'
-        required: true
-        default: true
-        type: boolean
-      run_integ_tests:
-        description: 'Passed to the releases that have this input (fork-only effect).'
-        required: true
-        default: false
-        type: boolean
       python:
         description: 'Python SDK'
         default: skip
@@ -58,6 +48,16 @@ on:
         default: skip
         type: choice
         options: [skip, patch, minor, major]
+      dry_run:
+        description: 'Passed to every dispatched release. Skips approval + tag + publish.'
+        required: true
+        default: true
+        type: boolean
+      run_integ_tests:
+        description: 'Passed to the releases that have this input (fork-only effect).'
+        required: true
+        default: false
+        type: boolean
 
 concurrency:
   group: release-all
@@ -75,9 +75,17 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       DRY_RUN: ${{ inputs.dry_run }}
       RUN_INTEG: ${{ inputs.run_integ_tests }}
+      REQUESTED_BY: ${{ github.triggering_actor }}
       ACTIONS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows
-    # All steps share the &dispatch script defined in the first one.
+    # Dispatch steps share the &dispatch script defined in the first one.
     steps:
+      # release-harness-rs pins the latest rust/v* tag, so a same-run rust release would be missed.
+      - name: Check release order
+        if: inputs.rust != 'skip' && inputs.harness_rs != 'skip' && !inputs.dry_run
+        run: |
+          echo "::error::Release rust first and wait for it to publish, then release harness_rs in a separate run."
+          exit 1
+
       - name: Dispatch release-python.yml
         if: inputs.python != 'skip'
         env:
@@ -86,7 +94,7 @@ jobs:
           LABEL: Python SDK
           INTEG: "yes"
         run: &dispatch |
-          args=(-f bump="$BUMP" -f dry_run="$DRY_RUN")
+          args=(-f bump="$BUMP" -f dry_run="$DRY_RUN" -f requested_by="$REQUESTED_BY")
           if [ "$INTEG" = yes ]; then args+=(-f run_integ_tests="$RUN_INTEG"); fi
           gh workflow run "$FILE" -R "$GITHUB_REPOSITORY" --ref main "${args[@]}"
           echo "- $LABEL ($BUMP): $ACTIONS_URL/$FILE" >> "$GITHUB_STEP_SUMMARY"

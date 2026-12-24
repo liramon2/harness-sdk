@@ -51,6 +51,11 @@ on:
         required: true
         default: false
         type: boolean
+      requested_by:
+        description: 'Set by Release: All. Leave empty.'
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: release-harness-ts
@@ -362,8 +367,33 @@ jobs:
       # Shared with the SDK releases. On forks the environment has no reviewer
       # config, so this just passes -- the publish step is the one that fails there.
       name: release-gate
-    permissions: {}
+    permissions:
+      actions: read
     steps:
+      # Release: All dispatches as github-actions[bot], so the gate's self-review rule can't see who asked.
+      - name: Check the approver didn't request this release
+        if: github.actor == 'github-actions[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_BY: ${{ inputs.requested_by }}
+        run: |
+          if [ -z "$REQUESTED_BY" ]; then
+            echo "::error::dispatched by a workflow without requested_by."
+            exit 1
+          fi
+          APPROVERS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" \
+            --jq '.[] | select(.state == "approved" and any(.environments[]; .name == "release-gate")) | .user.login')
+          if [ -z "$APPROVERS" ]; then
+            # Forks have no release-gate reviewers, so there is nothing to check.
+            if [ "$GITHUB_REPOSITORY" != "strands-agents/harness-sdk" ]; then exit 0; fi
+            echo "::error::no release-gate approval found on this run."
+            exit 1
+          fi
+          if grep -qixF "$REQUESTED_BY" <<< "$APPROVERS"; then
+            echo "::error::$REQUESTED_BY requested this release through Release: All, so they can't approve it."
+            exit 1
+          fi
+
       - name: Acknowledge approval
         env:
           NEW_TAG: ${{ needs.scan-commits.outputs.new_tag }}
