@@ -33,7 +33,7 @@ on:
         type: choice
         options: [patch, minor, major]
       version:
-        description: 'Explicit version override, e.g. 1.4.0 (no leading v, no prefix).'
+        description: 'Optional version override, e.g. 1.4.0 (no leading v, no prefix).'
         required: false
         default: ''
         type: string
@@ -42,16 +42,16 @@ on:
         required: false
         default: ''
         type: string
-      dry_run:
-        description: 'Skip approval + tag + publish. Build/inspect/notes still run so you can review the crates on the run page.'
-        required: true
-        default: true
-        type: boolean
       requested_by:
         description: 'Set by Release: All. Leave empty.'
         required: false
         default: ''
         type: string
+      dry_run:
+        description: 'Skip approval + tag + publish. Build/inspect/notes still run so you can review the crates on the run page.'
+        required: true
+        default: true
+        type: boolean
 
 concurrency:
   group: release-rust
