@@ -41,7 +41,7 @@ concurrency:
 jobs:
   scan-commits:
     name: Resolve SHA and validate version
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -179,7 +179,7 @@ jobs:
   inspect:
     name: Inspect MCP dists
     needs: [scan-commits, package-build]
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -269,7 +269,7 @@ jobs:
       needs.security-audit.result == 'success' &&
       needs.package-build.result == 'success' &&
       needs.inspect.result == 'success'
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -331,7 +331,7 @@ jobs:
     name: Wait for reviewer approvals
     needs: [scan-commits, draft-notes]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     environment:
       # Shared with release-python.yml and release-typescript.yml. Configure
       # reviewers + main-only deployment branches in repo settings.
@@ -356,7 +356,7 @@ jobs:
     name: Create GitHub release
     needs: [scan-commits, draft-notes, approve-release]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       # discussions: write lets the announcement step below create the
@@ -463,7 +463,7 @@ jobs:
     name: Publish to PyPI
     needs: [inspect, approve-release, create-gh-release]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     environment:
       name: pypi
       url: https://pypi.org/p/strands-agents-mcp-server
