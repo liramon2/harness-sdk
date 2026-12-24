@@ -27,16 +27,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Explicit version, e.g. 1.4.0 (no leading v, no prefix). Empty: bump the latest tag by `bump`.'
-        required: false
-        default: ''
+        description: 'Explicit version, e.g. 1.4.0 (no leading v, no prefix).'
+        required: true
         type: string
-      bump:
-        description: 'Increment applied to the latest tag when version is empty.'
-        required: false
-        default: patch
-        type: choice
-        options: [patch, minor, major]
       sha:
         description: 'Optional commit SHA to release (must be an ancestor of origin/main). Defaults to current origin/main.'
         required: false
@@ -60,12 +53,11 @@ concurrency:
 jobs:
   scan-commits:
     name: Resolve SHA and validate version
-    runs-on: ubuntu-latest
+    runs-on: strands-agents_ubuntu-latest_4-core
     permissions:
       contents: read
     outputs:
       release_sha: ${{ steps.scan.outputs.release_sha }}
-      version: ${{ steps.scan.outputs.version }}
       prev_tag: ${{ steps.scan.outputs.prev_tag }}
       new_tag: ${{ steps.scan.outputs.new_tag }}
     steps:
@@ -79,13 +71,12 @@ jobs:
         id: scan
         env:
           NEW_VERSION: ${{ inputs.version }}
-          BUMP: ${{ inputs.bump }}
           SHA_INPUT: ${{ inputs.sha }}
         run: |
           set -euo pipefail
 
-          # 1. Validate the typed version (bare semver, no prefix); empty is computed below.
-          if [ -n "$NEW_VERSION" ] && ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          # 1. Validate the typed version (bare semver, no prefix).
+          if ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::version '$NEW_VERSION' is not bare semver (expected MAJOR.MINOR.PATCH, no 'v')."
             exit 1
           fi
@@ -108,11 +99,6 @@ jobs:
           # 3. Pick tag prefix and resolve previous tag. A baseline is required.
           #    The prefix must match harness-py/pyproject.toml's hatch-vcs tag_regex.
           TAG_PREFIX="harness-python/v"
-          # Empty version: apply the bump to the latest tag with this prefix.
-          if [ -z "$NEW_VERSION" ]; then
-            NEW_VERSION=$(.github/scripts/bump-version.sh "$TAG_PREFIX" "$BUMP")
-            echo "Computed version $NEW_VERSION ($BUMP bump)."
-          fi
           PREV_TAG=$(git tag --list "${TAG_PREFIX}*" --sort=-v:refname | head -n1)
           if [ -z "$PREV_TAG" ]; then
             echo "::error::No prior tag matching ${TAG_PREFIX}* -- refusing to release without a baseline. (Fork-testing? Push a baseline tag first, e.g. \`git tag ${TAG_PREFIX}0.0.1 <sha> && git push origin ${TAG_PREFIX}0.0.1\`.)"
@@ -158,7 +144,6 @@ jobs:
 
           {
             echo "release_sha=$RELEASE_SHA"
-            echo "version=$NEW_VERSION"
             echo "prev_tag=$PREV_TAG"
             echo "new_tag=$NEW_TAG"
           } >> "$GITHUB_OUTPUT"
@@ -220,7 +205,7 @@ jobs:
       contents: read
     with:
       ref: ${{ needs.scan-commits.outputs.release_sha }}
-      version: ${{ needs.scan-commits.outputs.version }}
+      version: ${{ inputs.version }}
 
   # ── Inspect the built artifact ─────────────────────────────────────────
   # Downloads harness-pypi-build-output, checks metadata and version, re-uploads
@@ -228,8 +213,8 @@ jobs:
   # bytes on the run page are the bytes uploaded to PyPI.
   inspect:
     name: Inspect Python dists
-    needs: [scan-commits, package-build]
-    runs-on: ubuntu-latest
+    needs: package-build
+    runs-on: strands-agents_ubuntu-latest_4-core
     permissions:
       contents: read
     steps:
@@ -258,7 +243,7 @@ jobs:
         # them. package-build already checks the installed metadata -- this catches
         # the filename side.
         env:
-          EXPECTED: ${{ needs.scan-commits.outputs.version }}
+          EXPECTED: ${{ inputs.version }}
         run: |
           python - <<'PYEOF'
           import os
@@ -318,7 +303,7 @@ jobs:
       needs.security-audit.result == 'success' &&
       needs.package-build.result == 'success' &&
       needs.inspect.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: strands-agents_ubuntu-latest_4-core
     permissions:
       contents: read
     steps:
@@ -384,7 +369,7 @@ jobs:
     name: Wait for reviewer approvals
     needs: [scan-commits, draft-notes]
     if: inputs.dry_run != true
-    runs-on: ubuntu-latest
+    runs-on: strands-agents_ubuntu-latest_4-core
     environment:
       # Shared with the SDK releases. Configure reviewers + main-only deployment
       # branches in repo settings. On forks the environment has no reviewer
@@ -406,7 +391,7 @@ jobs:
     name: Create GitHub release
     needs: [scan-commits, draft-notes, approve-release]
     if: inputs.dry_run != true
-    runs-on: ubuntu-latest
+    runs-on: strands-agents_ubuntu-latest_4-core
     permissions:
       contents: write
       # Lets this job dispatch the changelog-sync workflow below.
@@ -466,7 +451,7 @@ jobs:
     name: Publish to PyPI
     needs: [inspect, approve-release, create-gh-release]
     if: inputs.dry_run != true
-    runs-on: ubuntu-latest
+    runs-on: strands-agents_ubuntu-latest_4-core
     environment:
       name: pypi
       url: https://pypi.org/p/strands-harness
@@ -486,14 +471,14 @@ jobs:
   # ── Post-publish smoke check ───────────────────────────────────────────
   verify-published:
     name: Verify version on PyPI
-    needs: [scan-commits, publish-pypi]
+    needs: [publish-pypi]
     if: inputs.dry_run != true
-    runs-on: ubuntu-latest
+    runs-on: strands-agents_ubuntu-latest_4-core
     permissions: {}
     steps:
       - name: Poll PyPI for the new version
         env:
-          VERSION: ${{ needs.scan-commits.outputs.version }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do
