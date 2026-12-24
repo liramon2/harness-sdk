@@ -68,7 +68,7 @@ permissions: {}
 jobs:
   dispatch:
     name: Dispatch harness-sdk releases
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       actions: write
     env:

@@ -46,7 +46,7 @@ concurrency:
 jobs:
   scan-commits:
     name: Resolve SHA and validate version
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
@@ -227,7 +227,7 @@ jobs:
   inspect:
     name: Inspect npm tarball
     needs: [scan-commits, package-pack]
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -301,7 +301,7 @@ jobs:
       needs.security-audit.result == 'success' &&
       needs.package-pack.result == 'success' &&
       needs.inspect.result == 'success'
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -363,7 +363,7 @@ jobs:
     name: Wait for reviewer approvals
     needs: [scan-commits, draft-notes]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     environment:
       # Shared with release-python.yml. Configure reviewers + main-only
       # deployment branches in repo settings.
@@ -385,7 +385,7 @@ jobs:
     name: Create GitHub release
     needs: [scan-commits, draft-notes, approve-release]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       # discussions: write lets the announcement step below create the
@@ -496,7 +496,7 @@ jobs:
     name: Publish to npm
     needs: [inspect, approve-release, create-gh-release]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     environment:
       name: npm
       url: https://www.npmjs.com/package/@strands-agents/sdk
@@ -540,7 +540,7 @@ jobs:
     name: Verify version on npm
     needs: [scan-commits, publish-npm]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: Poll npm for the new version
