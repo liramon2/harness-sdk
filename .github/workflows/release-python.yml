@@ -402,7 +402,7 @@ jobs:
           [ -n "$REQUESTED_BY" ] || { echo "::error::requested_by is empty."; exit 1; }
           APPROVERS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" --jq '.[] | select(.state == "approved") | .user.login')
           if grep -qixF "$REQUESTED_BY" <<< "$APPROVERS"; then
-            echo "::error::$REQUESTED_BY requested this release through Release: All, so they can't approve it."
+            echo "::error::$REQUESTED_BY requested this release through Release: All, so they can't approve it. Start a new release run and have someone else approve."
             exit 1
           fi
 
