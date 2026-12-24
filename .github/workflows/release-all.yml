@@ -19,42 +19,42 @@ on:
         default: false
         type: boolean
       python:
-        description: 'Python SDK (release-python.yml)'
+        description: 'Python SDK'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
       typescript:
-        description: 'TypeScript SDK (release-typescript.yml)'
+        description: 'TypeScript SDK'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
       rust:
-        description: 'Rust SDK (release-rust.yml)'
+        description: 'Rust SDK'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
       mcp:
-        description: 'MCP server (release-mcp.yml)'
+        description: 'MCP server'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
       harness_py:
-        description: 'Python harness (release-harness-py.yml)'
+        description: 'Python harness'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
       harness_ts:
-        description: 'TypeScript harness (release-harness-ts.yml)'
+        description: 'TypeScript harness'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
       harness_rs:
-        description: 'Rust harness (release-harness-rs.yml)'
+        description: 'Rust harness'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
       harness_cli:
-        description: 'Strands CLI (release-harness-cli.yml)'
+        description: 'Strands CLI'
         default: skip
         type: choice
         options: [skip, patch, minor, major]
