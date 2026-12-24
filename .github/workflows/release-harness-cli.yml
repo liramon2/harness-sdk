@@ -20,9 +20,16 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Explicit version, e.g. 1.4.0 (no leading v, no prefix).'
-        required: true
+        description: 'Explicit version, e.g. 1.4.0 (no leading v, no prefix). Empty: bump the latest tag by `bump`.'
+        required: false
+        default: ''
         type: string
+      bump:
+        description: 'Increment applied to the latest tag when version is empty.'
+        required: false
+        default: patch
+        type: choice
+        options: [patch, minor, major]
       sha:
         description: 'Optional commit SHA to release (must be an ancestor of origin/main). Defaults to current origin/main.'
         required: false
@@ -46,11 +53,12 @@ concurrency:
 jobs:
   scan-commits:
     name: Resolve SHA and validate version
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
       release_sha: ${{ steps.scan.outputs.release_sha }}
+      version: ${{ steps.scan.outputs.version }}
       prev_tag: ${{ steps.scan.outputs.prev_tag }}
       new_tag: ${{ steps.scan.outputs.new_tag }}
       package_name: ${{ steps.scan.outputs.package_name }}
@@ -65,12 +73,13 @@ jobs:
         id: scan
         env:
           NEW_VERSION: ${{ inputs.version }}
+          BUMP: ${{ inputs.bump }}
           SHA_INPUT: ${{ inputs.sha }}
         run: |
           set -euo pipefail
 
-          # 1. Validate the typed version (bare semver, no prefix).
-          if ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          # 1. Validate the typed version (bare semver, no prefix); empty is computed below.
+          if [ -n "$NEW_VERSION" ] && ! [[ "$NEW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::version '$NEW_VERSION' is not bare semver (expected MAJOR.MINOR.PATCH, no 'v')."
             exit 1
           fi
@@ -96,6 +105,11 @@ jobs:
 
           # 3. Pick tag prefix and resolve previous tag. A baseline is required.
           TAG_PREFIX="harness-cli/v"
+          # Empty version: apply the bump to the latest tag with this prefix.
+          if [ -z "$NEW_VERSION" ]; then
+            NEW_VERSION=$(.github/scripts/bump-version.sh "$TAG_PREFIX" "$BUMP")
+            echo "Computed version $NEW_VERSION ($BUMP bump)."
+          fi
           PREV_TAG=$(git tag --list "${TAG_PREFIX}*" --sort=-v:refname | head -n1)
           if [ -z "$PREV_TAG" ]; then
             echo "::error::No prior tag matching ${TAG_PREFIX}* -- refusing to release without a baseline. (Fork-testing? Push a baseline tag first, e.g. \`git tag ${TAG_PREFIX}0.0.1 <sha> && git push origin ${TAG_PREFIX}0.0.1\`.)"
@@ -143,6 +157,7 @@ jobs:
 
           {
             echo "release_sha=$RELEASE_SHA"
+            echo "version=$NEW_VERSION"
             echo "prev_tag=$PREV_TAG"
             echo "new_tag=$NEW_TAG"
             echo "package_name=$PACKAGE_NAME"
@@ -212,13 +227,13 @@ jobs:
       contents: read
     with:
       release-sha: ${{ needs.scan-commits.outputs.release_sha }}
-      version: ${{ inputs.version }}
+      version: ${{ needs.scan-commits.outputs.version }}
 
   # ── Inspect the packed tarball ─────────────────────────────────────────
   inspect:
     name: Inspect npm tarball
     needs: [scan-commits, package-pack]
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -238,7 +253,7 @@ jobs:
 
       - name: Assert exactly one tarball with the requested name and version
         env:
-          EXPECTED_VERSION: ${{ inputs.version }}
+          EXPECTED_VERSION: ${{ needs.scan-commits.outputs.version }}
           EXPECTED_NAME: ${{ needs.scan-commits.outputs.package_name }}
         run: |
           set -euo pipefail
@@ -277,7 +292,7 @@ jobs:
       needs.security-audit.result == 'success' &&
       needs.package-pack.result == 'success' &&
       needs.inspect.result == 'success'
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -342,7 +357,7 @@ jobs:
     name: Wait for reviewer approvals
     needs: [scan-commits, draft-notes]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     environment:
       name: release-gate
     permissions: {}
@@ -359,7 +374,7 @@ jobs:
     name: Create GitHub release
     needs: [scan-commits, draft-notes, approve-release]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       # Lets this job dispatch the changelog-sync workflow below.
@@ -414,7 +429,7 @@ jobs:
     name: Publish to npm
     needs: [scan-commits, inspect, approve-release, create-gh-release]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     environment:
       name: npm
       url: https://www.npmjs.com/package/${{ needs.scan-commits.outputs.package_name }}
@@ -455,13 +470,13 @@ jobs:
     name: Verify version on npm
     needs: [scan-commits, publish-npm]
     if: inputs.dry_run != true
-    runs-on: strands-agents_ubuntu-latest_4-core
+    runs-on: ubuntu-latest
     permissions: {}
     steps:
       - name: Poll npm for the new version
         env:
           PACKAGE_NAME: ${{ needs.scan-commits.outputs.package_name }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ needs.scan-commits.outputs.version }}
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do
